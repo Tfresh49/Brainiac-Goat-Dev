@@ -36,32 +36,32 @@ export const navItems: NavItem[] = [
 export const adminNavItems: AdminNavItem[] = [
     {
         title: 'Dashboard',
-        href: '/admin',
+        href: '/admin-418EPX200',
         icon: 'LayoutDashboard',
     },
     {
         title: 'Projects',
-        href: '/admin/projects',
+        href: '/admin-418EPX200/projects',
         icon: 'Code',
     },
     {
         title: 'Blog',
-        href: '/admin/blog',
+        href: '/admin-418EPX200/blog',
         icon: 'Rss',
     },
     {
         title: 'Music',
-        href: '/admin/music',
+        href: '/admin-418EPX200/music',
         icon: 'Music',
     },
     {
         title: 'Inquiries',
-        href: '/admin/inquiries',
+        href: '/admin-418EPX200/inquiries',
         icon: 'Mail',
     },
     {
         title: 'Testimonials',
-        href: '/admin/testimonials',
+        href: '/admin-418EPX200/testimonials',
         icon: 'MessageSquare',
     }
 ];
