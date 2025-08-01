@@ -7,6 +7,11 @@ export const navItems: NavItem[] = [
     icon: 'Home',
   },
   {
+    title: 'About',
+    href: '/about',
+    icon: 'User',
+  },
+  {
     title: 'Projects',
     href: '/projects',
     icon: 'Code',

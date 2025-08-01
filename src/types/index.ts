@@ -15,6 +15,12 @@ export type Project = {
   livePreviewUrl: string;
   githubUrl: string;
   tags: string[];
+  price?: number;
+  downloadUrl?: string;
+  stats: {
+    likes: number;
+    views: number;
+  };
 };
 
 export type Track = {
@@ -31,8 +37,7 @@ export type BlogPost = {
   title: string;
   excerpt: string;
   content: string;
-  image: string;
-  imageHint: string;
+  images: { url: string; hint: string }[];
   publishedAt: Date;
   tags: string[];
   stats: {
@@ -40,6 +45,7 @@ export type BlogPost = {
     views: number;
     comments: number;
   };
+  allowComments: boolean;
 };
 
 export type Inquiry = {
@@ -49,4 +55,5 @@ export type Inquiry = {
     message: string;
     receivedAt: Date;
     status: 'New' | 'Read' | 'Archived';
+    category: 'Feedback' | 'Fanmail' | 'Hire' | 'Collab';
 };

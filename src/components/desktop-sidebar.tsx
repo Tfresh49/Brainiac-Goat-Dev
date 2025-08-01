@@ -10,6 +10,11 @@ import { Icon } from '@/components/icon';
 
 export function DesktopSidebar() {
   const pathname = usePathname();
+  const isAdminPage = pathname.startsWith('/admin');
+
+  if (isAdminPage) {
+    return null;
+  }
 
   return (
     <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0">
@@ -41,7 +46,7 @@ export function DesktopSidebar() {
             </Link>
           </div>
           <nav className="flex-1 space-y-2">
-            {navItems.map((item) => (
+            {navItems.filter(item => item.href !== '/admin/inquiries').map((item) => (
               <Link key={item.title} href={item.href}>
                 <span
                   className={cn(

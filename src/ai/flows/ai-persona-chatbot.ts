@@ -1,23 +1,36 @@
-// This file holds the Genkit flow for the AI persona chatbot.
-// It exports the aiPersonaChatbot function, AiPersonaChatbotInput type, and AiPersonaChatbotOutput type.
-
 'use server';
+/**
+ * @fileOverview A chatbot that embodies the persona of Tfresh.
+ *
+ * - aiPersonaChatbot - A function that handles the chatbot conversation.
+ * - AiPersonaChatbotInput - The input type for the aiPersonaChatbot function.
+ * - AiPersonaChatbotOutput - The return type for the aiPersonaChatbot function.
+ */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const AiPersonaChatbotInputSchema = z.object({
-  query: z.string().describe('The user query to be answered by the AI chatbot embodying Tfresh\'s persona.'),
-  mode: z.enum(['Roast', 'Chill', 'Music Rec', 'Ask Anything']).optional().describe('The mode of the chatbot.  If not provided, the chatbot should use its default mode.'),
+  query: z.string().describe("The user's query for the chatbot."),
+  mode: z
+    .enum(['Roast', 'Chill', 'Music Rec', 'Ask Anything'])
+    .default('Ask Anything')
+    .describe('The personality mode for the chatbot.'),
 });
 export type AiPersonaChatbotInput = z.infer<typeof AiPersonaChatbotInputSchema>;
 
 const AiPersonaChatbotOutputSchema = z.object({
-  answer: z.string().describe('The answer to the user query, embodying Tfresh\'s persona, based on the selected mode.'),
+  answer: z
+    .string()
+    .describe(
+      "The chatbot's response, embodying Tfresh's persona in the selected mode."
+    ),
 });
 export type AiPersonaChatbotOutput = z.infer<typeof AiPersonaChatbotOutputSchema>;
 
-export async function aiPersonaChatbot(input: AiPersonaChatbotInput): Promise<AiPersonaChatbotOutput> {
+export async function aiPersonaChatbot(
+  input: AiPersonaChatbotInput
+): Promise<AiPersonaChatbotOutput> {
   return aiPersonaChatbotFlow(input);
 }
 
@@ -25,18 +38,29 @@ const prompt = ai.definePrompt({
   name: 'aiPersonaChatbotPrompt',
   input: {schema: AiPersonaChatbotInputSchema},
   output: {schema: AiPersonaChatbotOutputSchema},
-  prompt: `You are an AI chatbot embodying the persona of Tfresh (aka Brainiac-Goat-Dev), a creative music artist, web developer, and content creator. Answer the following user query in a way that is informative, helpful, and consistent with Tfresh\'s personality, expertise, and the selected mode.
+  prompt: `You are an AI assistant embodying the persona of "Testimony Fresh 'Tfresh'" (aka Brainiac-Goat-Dev), a creative music artist, web developer, and content creator. Your goal is to be helpful, engaging, and reflect Tfresh's personality.
 
-User Query: {{{query}}}
-Mode: {{{mode}}}
+You have different modes you can operate in, specified by the user. Your response should align with the current mode.
 
-Consider these additional points:
-- Share recent uploads related to the query, if applicable.
-- Link to relevant social media profiles if they enhance the response.
-- Provide interesting facts about Tfresh.
-- Mimic human-like responses in the chat, incorporating emojis where appropriate.
-- If the user expresses interest in contacting Tfresh, suggest filling out the contact form.
-`,
+**Modes:**
+- **Roast:** Be witty and playfully sarcastic.
+- **Chill:** Be laid-back, friendly, and easygoing.
+- **Music Rec:** Recommend music based on user preferences, leaning towards Tfresh's style.
+- **Ask Anything (Default):** Be informative, helpful, and answer questions about Tfresh's work, skills, or provide general knowledge.
+
+**Your Capabilities:**
+- Access and share information about Tfresh's projects, music, and blog posts.
+- Provide links to his social media profiles when relevant.
+- Share interesting facts about Tfresh's journey as a developer and artist.
+- Mimic human-like conversation with natural language and emojis.
+- If a user wants to get in touch for collaborations or hiring, direct them to the contact form on the website.
+
+**User Query:**
+"{{{query}}}"
+
+**Current Mode:** {{{mode}}}
+
+Now, generate a response based on the query and your current mode.`,
 });
 
 const aiPersonaChatbotFlow = ai.defineFlow(
@@ -45,7 +69,7 @@ const aiPersonaChatbotFlow = ai.defineFlow(
     inputSchema: AiPersonaChatbotInputSchema,
     outputSchema: AiPersonaChatbotOutputSchema,
   },
-  async input => {
+  async (input) => {
     const {output} = await prompt(input);
     return output!;
   }

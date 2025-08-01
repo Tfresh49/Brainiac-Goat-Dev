@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/carousel';
 import { Button } from '@/components/ui/button';
 import Autoplay from 'embla-carousel-autoplay';
-import { ArrowRight, Code, Send } from 'lucide-react';
+import { ArrowRight, Code, User, FileText } from 'lucide-react';
 
 const slides = [
   {
@@ -31,7 +31,7 @@ const slides = [
 
 export function HeroSlideshow() {
   return (
-    <section className="relative h-[60vh] md:h-[80vh] w-full overflow-hidden">
+    <section className="relative h-[80vh] md:h-[90vh] w-full overflow-hidden">
       <Carousel
         className="absolute inset-0 w-full h-full"
         plugins={[
@@ -60,26 +60,25 @@ export function HeroSlideshow() {
           ))}
         </CarouselContent>
       </Carousel>
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent" />
-      <div className="relative h-full flex flex-col items-center justify-end text-center z-10 pb-12 md:pb-24 px-4">
-        <h1 className="font-headline text-4xl md:text-7xl font-bold tracking-tight text-foreground">
-          Creative Developer & Musician
+      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
+      <div className="relative h-full flex flex-col items-center justify-center text-center z-10 p-4">
+        <h1 className="font-headline text-4xl md:text-7xl font-bold tracking-tight text-foreground animate-fade-in-up">
+            I'm Tfresh — the dev, the artist, the Brainiac-Goat-Dev
         </h1>
-        <p className="mt-4 md:mt-6 max-w-2xl text-lg md:text-xl text-muted-foreground">
-          Building innovative web experiences and crafting unique soundscapes.
-          Welcome to my digital world.
+        <p className="mt-6 max-w-2xl text-lg md:text-xl text-muted-foreground animate-fade-in-up animation-delay-300">
+           Wanna know more about me? Or check out my latest heat?
         </p>
-        <div className="mt-8 flex flex-col sm:flex-row gap-4">
+        <div className="mt-8 flex flex-col sm:flex-row gap-4 animate-fade-in-up animation-delay-600">
           <Button size="lg" asChild>
-            <Link href="/projects">
-              <Code className="mr-2 h-5 w-5" />
-              View My Work
+            <Link href="/about">
+              <FileText className="mr-2 h-5 w-5" />
+              Read About Me
             </Link>
           </Button>
           <Button size="lg" variant="secondary" asChild>
-            <Link href="/contact">
-              <Send className="mr-2 h-5 w-5" />
-              Get In Touch
+            <Link href="/projects">
+              <Code className="mr-2 h-5 w-5" />
+              View Projects
             </Link>
           </Button>
         </div>
