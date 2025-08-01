@@ -3,7 +3,7 @@
 import { useFormState, useFormStatus } from 'react-dom';
 import { submitContactForm, type FormState } from '@/lib/actions';
 import { useEffect } from 'react';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
