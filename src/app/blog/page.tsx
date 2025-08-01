@@ -1,0 +1,25 @@
+import { BlogCard } from '@/components/blog-card';
+import { blogPosts } from '@/lib/data';
+
+export default function BlogPage() {
+  return (
+    <div className="container mx-auto px-4 py-8 md:py-16">
+      <header className="text-center mb-12">
+        <h1 className="font-headline text-4xl md:text-6xl font-bold text-primary">
+          From My Desk
+        </h1>
+        <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
+          Thoughts on code, creativity, music, and everything in between.
+          A glimpse into my world.
+        </p>
+      </header>
+      <main>
+        <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
+          {blogPosts.map((post) => (
+            <BlogCard key={post.id} post={post} />
+          ))}
+        </div>
+      </main>
+    </div>
+  );
+}

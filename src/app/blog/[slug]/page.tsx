@@ -1,0 +1,114 @@
+import { notFound } from 'next/navigation';
+import Image from 'next/image';
+import { blogPosts } from '@/lib/data';
+import { Badge } from '@/components/ui/badge';
+import { Heart, Eye, MessageCircle, Calendar } from 'lucide-react';
+import { format } from 'date-fns';
+
+// Helper component to render simple markdown-like content
+const SimpleMarkdown = ({ content }: { content: string }) => {
+  const blocks = content.trim().split(/(\n```(?:javascript)?\n[\s\S]*?\n```\n)/g);
+
+  return (
+    <div>
+      {blocks.map((block, index) => {
+        if (!block) return null;
+        if (block.startsWith('\n```')) {
+          const code = block.replace(/(\n```(?:javascript)?\n|\n```\n)/g, '');
+          return (
+            <pre key={index} className="bg-muted/50 p-4 rounded-md my-6 overflow-x-auto">
+              <code className="font-code text-sm text-foreground">{code.trim()}</code>
+            </pre>
+          );
+        }
+
+        return block.split('\n').map((line, lineIndex) => {
+          if (line.trim() === '') return null; // Skip empty lines between paragraphs
+          if (line.startsWith('## ')) {
+            return <h2 key={`${index}-${lineIndex}`} className="text-3xl font-bold font-headline mt-8 mb-4 text-primary">{line.substring(3)}</h2>;
+          }
+          if (line.startsWith('### ')) {
+            return <h3 key={`${index}-${lineIndex}`} className="text-2xl font-bold font-headline mt-6 mb-3">{line.substring(4)}</h3>;
+          }
+          if (line.startsWith('- ')) {
+            return <li key={`${index}-${lineIndex}`} className="my-2 text-lg leading-relaxed text-muted-foreground ml-6 list-disc">{line.substring(2)}</li>
+          }
+          return <p key={`${index}-${lineIndex}`} className="my-4 text-lg leading-relaxed text-muted-foreground">{line}</p>;
+        });
+      })}
+    </div>
+  );
+};
+
+
+export default function BlogPostPage({ params }: { params: { slug: string } }) {
+  const post = blogPosts.find((p) => p.slug === params.slug);
+
+  if (!post) {
+    notFound();
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8 md:py-16 max-w-4xl">
+      <article>
+        <header className="mb-12">
+          <div className="flex flex-wrap gap-2 mb-4">
+            {post.tags.map((tag) => (
+              <Badge key={tag} variant="secondary" className="font-code">
+                {tag}
+              </Badge>
+            ))}
+          </div>
+          <h1 className="font-headline text-4xl md:text-6xl font-bold text-primary mb-4">
+            {post.title}
+          </h1>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-muted-foreground">
+             <div className="flex items-center gap-2">
+                <Calendar className="h-5 w-5" />
+                <time dateTime={post.publishedAt.toISOString()}>
+                    {format(post.publishedAt, 'MMMM d, yyyy')}
+                </time>
+             </div>
+             <div className="flex items-center gap-6">
+                <span className="flex items-center gap-1.5">
+                    <Heart className="h-5 w-5" />
+                    {post.stats.likes}
+                </span>
+                <span className="flex items-center gap-1.5">
+                    <Eye className="h-5 w-5" />
+                    {post.stats.views}
+                </span>
+                <span className="flex items-center gap-1.5">
+                    <MessageCircle className="h-5 w-5" />
+                    {post.stats.comments}
+                </span>
+             </div>
+          </div>
+        </header>
+
+        <div className="aspect-video relative overflow-hidden rounded-lg mb-12">
+          <Image
+            src={post.image}
+            alt={post.title}
+            data-ai-hint={post.imageHint}
+            fill
+            className="object-cover"
+            priority
+          />
+        </div>
+        
+        <div className="max-w-none">
+            <SimpleMarkdown content={post.content} />
+        </div>
+
+      </article>
+    </div>
+  );
+}
+
+// Generate static paths for all blog posts
+export async function generateStaticParams() {
+  return blogPosts.map((post) => ({
+    slug: post.slug,
+  }));
+}
