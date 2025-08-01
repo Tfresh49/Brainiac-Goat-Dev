@@ -41,3 +41,12 @@ export type BlogPost = {
     comments: number;
   };
 };
+
+export type Inquiry = {
+    id: string;
+    name: string;
+    email: string;
+    message: string;
+    receivedAt: Date;
+    status: 'New' | 'Read' | 'Archived';
+};

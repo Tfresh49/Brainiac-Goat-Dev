@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { MusicPlayer } from '@/components/music-player';
 import { HeroSlideshow } from '@/components/hero-slideshow';
 import { ProjectCard } from '@/components/project-card';
@@ -11,7 +11,7 @@ import { BlogCard } from '@/components/blog-card';
 
 export default function Home() {
   const latestProjects = projects.slice(0, 2);
-  const latestTrack = tracks[0];
+  const latestTrack = tracks.length > 0 ? tracks[0] : null;
   const latestPosts = blogPosts.slice(0, 2);
 
   return (
@@ -44,52 +44,58 @@ export default function Home() {
             </div>
           </section>
 
-          <section id="projects">
-            <div className="flex justify-between items-center mb-8">
-              <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary">
-                Latest Projects
-              </h2>
-              <Button variant="link" asChild>
-                <Link href="/projects">
-                  View all <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-            <div className="grid md:grid-cols-2 gap-8">
-              {latestProjects.map((project, index) => (
-                <ProjectCard key={index} project={project} />
-              ))}
-            </div>
-          </section>
+          {projects.length > 0 && (
+            <section id="projects">
+              <div className="flex justify-between items-center mb-8">
+                <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary">
+                  Latest Projects
+                </h2>
+                <Button variant="link" asChild>
+                  <Link href="/projects">
+                    View all <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+              <div className="grid md:grid-cols-2 gap-8">
+                {latestProjects.map((project, index) => (
+                  <ProjectCard key={index} project={project} />
+                ))}
+              </div>
+            </section>
+          )}
 
-          <section id="music">
-            <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary mb-8">
-              Latest Track
-            </h2>
-            <Card className="bg-card/80 backdrop-blur-sm">
-              <CardContent className="p-6">
-                <MusicPlayer track={latestTrack} />
-              </CardContent>
-            </Card>
-          </section>
-
-          <section id="blog">
-            <div className="flex justify-between items-center mb-8">
-              <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary">
-                Latest From The Blog
+          {latestTrack && (
+            <section id="music">
+              <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary mb-8">
+                Latest Track
               </h2>
-              <Button variant="link" asChild>
-                <Link href="/blog">
-                  View all <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-            <div className="grid md:grid-cols-2 gap-8">
-              {latestPosts.map((post) => (
-                <BlogCard key={post.id} post={post} />
-              ))}
-            </div>
-          </section>
+              <Card className="bg-card/80 backdrop-blur-sm">
+                <CardContent className="p-6">
+                  <MusicPlayer track={latestTrack} />
+                </CardContent>
+              </Card>
+            </section>
+          )}
+
+          {blogPosts.length > 0 && (
+            <section id="blog">
+              <div className="flex justify-between items-center mb-8">
+                <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary">
+                  Latest From The Blog
+                </h2>
+                <Button variant="link" asChild>
+                  <Link href="/blog">
+                    View all <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+              <div className="grid md:grid-cols-2 gap-8">
+                {latestPosts.map((post) => (
+                  <BlogCard key={post.id} post={post} />
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </main>
     </div>
