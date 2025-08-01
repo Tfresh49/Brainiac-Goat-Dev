@@ -46,7 +46,7 @@ export function DesktopSidebar() {
             </Link>
           </div>
           <nav className="flex-1 space-y-2">
-            {navItems.filter(item => item.href !== '/admin/inquiries').map((item) => (
+            {navItems.map((item) => (
               <Link key={item.title} href={item.href}>
                 <span
                   className={cn(

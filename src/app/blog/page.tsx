@@ -14,11 +14,18 @@ export default function BlogPage() {
         </p>
       </header>
       <main>
-        <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
-          {blogPosts.map((post) => (
-            <BlogCard key={post.id} post={post} />
-          ))}
-        </div>
+        {blogPosts.length > 0 ? (
+          <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
+            {blogPosts.map((post) => (
+              <BlogCard key={post.id} post={post} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-24 text-muted-foreground bg-card rounded-lg">
+            <p className="text-lg">There are no blog posts to show right now.</p>
+            <p>I'm currently writing, so be sure to check back for new articles!</p>
+          </div>
+        )}
       </main>
     </div>
   );

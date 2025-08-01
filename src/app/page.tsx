@@ -11,7 +11,7 @@ import { MusicPlayer } from '@/components/music-player';
 
 export default function Home() {
   const latestProjects = projects.slice(0, 4);
-  const latestPosts = blogPosts.slice(0, 4);
+  const latestPosts = blogPosts.slice(0, 2);
   const latestTrack = tracks.length > 0 ? tracks[0] : null;
 
   return (
@@ -34,7 +34,7 @@ export default function Home() {
             {latestProjects.length > 0 ? (
               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
                 {latestProjects.map((project, index) => (
-                  <ProjectCard key={index} project={project} />
+                  <ProjectCard key={project.id} project={project} />
                 ))}
               </div>
             ) : (
@@ -47,7 +47,7 @@ export default function Home() {
           <section id="blog">
             <div className="flex justify-between items-center mb-8">
               <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary">
-                Latest From The Blog
+                From The Blog
               </h2>
               <Button variant="link" asChild>
                 <Link href="/blog">
@@ -56,7 +56,7 @@ export default function Home() {
               </Button>
             </div>
              {latestPosts.length > 0 ? (
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
                     {latestPosts.map((post) => (
                     <BlogCard key={post.id} post={post} />
                     ))}

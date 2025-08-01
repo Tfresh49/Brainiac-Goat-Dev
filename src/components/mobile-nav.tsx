@@ -16,7 +16,7 @@ export function MobileNav() {
 
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-card/80 backdrop-blur-sm border-t border-border flex justify-around items-center z-50">
-      {navItems.filter(item => item.href !== '/admin/inquiries').map((item) => (
+      {navItems.map((item) => (
         <Link key={item.title} href={item.href}>
           <span
             className={cn(

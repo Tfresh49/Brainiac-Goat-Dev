@@ -14,11 +14,18 @@ export default function ProjectsPage() {
         </p>
       </header>
       <main>
-        <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
-          {projects.map((project, index) => (
-            <ProjectCard key={index} project={project} />
-          ))}
-        </div>
+        {projects.length > 0 ? (
+          <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
+            {projects.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-24 text-muted-foreground bg-card rounded-lg">
+            <p className="text-lg">My project portfolio is currently empty.</p>
+            <p>Check back soon to see what I've been building!</p>
+          </div>
+        )}
       </main>
     </div>
   );

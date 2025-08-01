@@ -5,6 +5,13 @@ import { Badge } from '@/components/ui/badge';
 import { Heart, Eye, MessageCircle, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 
+// This function is required by Next.js to determine which dynamic routes to pre-render.
+// Since we are not using static data anymore, we return an empty array.
+export async function generateStaticParams() {
+  return [];
+}
+
+
 // Helper component to render simple markdown-like content
 const SimpleMarkdown = ({ content }: { content: string }) => {
   const blocks = content.trim().split(/(\n```(?:javascript)?\n[\s\S]*?\n```\n)/g);
@@ -42,9 +49,13 @@ const SimpleMarkdown = ({ content }: { content: string }) => {
 
 
 export default function BlogPostPage({ params }: { params: { slug: string } }) {
+  // In a real app, you would fetch this data from a CMS or database
   const post = blogPosts.find((p) => p.slug === params.slug);
 
   if (!post) {
+    // If no post is found (e.g., when data is fetched dynamically), 
+    // you might show a loading state or a specific "not found" message.
+    // For now, we'll keep the notFound() for cases where a slug truly doesn't exist.
     notFound();
   }
 
@@ -104,11 +115,4 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
       </article>
     </div>
   );
-}
-
-// Generate static paths for all blog posts
-export async function generateStaticParams() {
-  return blogPosts.map((post) => ({
-    slug: post.slug,
-  }));
 }

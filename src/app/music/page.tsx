@@ -14,14 +14,23 @@ export default function MusicPage() {
           Plug in and enjoy the vibes.
         </p>
       </header>
-      <main className="space-y-8">
-        {tracks.map((track, index) => (
-          <Card key={index} className="bg-card/80 backdrop-blur-sm">
-            <CardContent className="p-4 md:p-6">
-              <MusicPlayer track={track} />
-            </CardContent>
-          </Card>
-        ))}
+      <main>
+        {tracks.length > 0 ? (
+          <div className="space-y-8">
+            {tracks.map((track) => (
+              <Card key={track.id} className="bg-card/80 backdrop-blur-sm">
+                <CardContent className="p-4 md:p-6">
+                  <MusicPlayer track={track} />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+           <div className="text-center py-24 text-muted-foreground bg-card rounded-lg">
+            <p className="text-lg">The studio is quiet right now.</p>
+            <p>I'm busy crafting new beats. Check back for new releases!</p>
+          </div>
+        )}
       </main>
     </div>
   );

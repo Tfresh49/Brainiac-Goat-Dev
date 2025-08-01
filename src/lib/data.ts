@@ -1,4 +1,4 @@
-import type { Project, Track, NavItem, BlogPost, Inquiry } from '@/types';
+import type { Project, Track, NavItem, BlogPost, Inquiry, AdminNavItem } from '@/types';
 
 export const navItems: NavItem[] = [
   {
@@ -31,11 +31,39 @@ export const navItems: NavItem[] = [
     href: '/contact',
     icon: 'Send',
   },
-  {
-    title: 'Admin',
-    href: '/admin/inquiries',
-    icon: 'Shield',
-  },
+];
+
+export const adminNavItems: AdminNavItem[] = [
+    {
+        title: 'Dashboard',
+        href: '/admin',
+        icon: 'LayoutDashboard',
+    },
+    {
+        title: 'Projects',
+        href: '/admin/projects',
+        icon: 'Code',
+    },
+    {
+        title: 'Blog',
+        href: '/admin/blog',
+        icon: 'Rss',
+    },
+    {
+        title: 'Music',
+        href: '/admin/music',
+        icon: 'Music',
+    },
+    {
+        title: 'Inquiries',
+        href: '/admin/inquiries',
+        icon: 'Mail',
+    },
+    {
+        title: 'Testimonials',
+        href: '/admin/testimonials',
+        icon: 'MessageSquare',
+    }
 ];
 
 export const projects: Project[] = [];
@@ -43,6 +71,5 @@ export const projects: Project[] = [];
 export const tracks: Track[] = [];
 
 export const inquiries: Inquiry[] = [];
-
 
 export const blogPosts: BlogPost[] = [];

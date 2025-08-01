@@ -8,6 +8,7 @@ export type NavItem = {
 };
 
 export type Project = {
+  id: string;
   title: string;
   description: string;
   image: string;
@@ -20,11 +21,13 @@ export type Project = {
   stats: {
     likes: number;
     views: number;
+    comments: number;
   };
 };
 
 export type Track = {
-  title: string;
+  id: string;
+  title:string;
   artist: string;
   cover: string;
   coverHint: string;
@@ -37,7 +40,8 @@ export type BlogPost = {
   title: string;
   excerpt: string;
   content: string;
-  images: { url: string; hint: string }[];
+  image: string;
+  imageHint: string;
   publishedAt: Date;
   tags: string[];
   stats: {
@@ -56,4 +60,10 @@ export type Inquiry = {
     receivedAt: Date;
     status: 'New' | 'Read' | 'Archived';
     category: 'Feedback' | 'Fanmail' | 'Hire' | 'Collab';
+};
+
+export type AdminNavItem = {
+  title: string;
+  href: string;
+  icon: keyof typeof icons;
 };
