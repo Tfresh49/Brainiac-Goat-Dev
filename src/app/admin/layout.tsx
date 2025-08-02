@@ -1,20 +1,32 @@
+
 import { Shield, LayoutDashboard, Code, Rss, Music, Mail, MessageSquare } from 'lucide-react';
 import { adminNavItems } from '@/lib/data';
 import Link from 'next/link';
 import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
+import { redirect } from 'next/navigation';
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // This is a placeholder for actual authentication logic.
+  // In a real app, you would check for a valid session here.
+  const isAuthenticated = false; 
+
+  // If not authenticated, and not on the login page, redirect.
+  // This is a simplified check. A robust solution would involve middleware.
+  if (!isAuthenticated) {
+     redirect('/admin-418EPX200/login');
+  }
+
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-muted/40 md:block">
         <div className="flex h-full max-h-screen flex-col gap-2">
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
-            <Link href="/admin" className="flex items-center gap-2 font-semibold">
+            <Link href="/admin-418EPX200" className="flex items-center gap-2 font-semibold">
               <Shield className="h-6 w-6 text-primary" />
               <span className="">Tfresh Admin</span>
             </Link>
