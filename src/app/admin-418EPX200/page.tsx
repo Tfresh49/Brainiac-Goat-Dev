@@ -1,4 +1,6 @@
 
+'use client';
+
 import Link from 'next/link';
 import {
   Card,
@@ -45,7 +47,7 @@ export default function AdminDashboard() {
             <CardDescription>
               Manage all content across your portfolio from one place.
             </CardDescription>
-          </Header>
+          </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
             {adminNavItems
               .filter((item) => item.href !== '/admin-418EPX200')
