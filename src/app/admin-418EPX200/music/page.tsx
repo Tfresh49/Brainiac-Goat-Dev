@@ -93,7 +93,7 @@ export default function AdminMusicPage() {
                 if (uploadedCoverUrl) {
                     coverUrl = uploadedCoverUrl;
                 } else {
-                    throw new Error("Cover image upload failed.");
+                    throw new Error("Cover image upload to ImgBB failed.");
                 }
             }
 
@@ -102,7 +102,7 @@ export default function AdminMusicPage() {
                 if (uploadedAudioUrl) {
                     audioUrl = uploadedAudioUrl;
                 } else {
-                     throw new Error("Audio file upload failed.");
+                     throw new Error("Audio file upload to Catbox failed.");
                 }
             }
 
@@ -131,7 +131,8 @@ export default function AdminMusicPage() {
 
         } catch (error) {
             console.error("Error saving track: ", error);
-            toast({ title: "Error", description: `Failed to save track. ${error.message}`, variant: 'destructive'});
+            const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+            toast({ title: "Error", description: `Failed to save track: ${errorMessage}`, variant: 'destructive'});
         } finally {
             setIsSubmitting(false);
         }
