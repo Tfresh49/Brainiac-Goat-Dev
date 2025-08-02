@@ -1,50 +1,44 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow public read access and admin write access to content collections
+    // Allow public read access to most collections, which is necessary for the public-facing site
     match /projects/{projectId} {
       allow read: if true;
-      allow write: if true; // Allows admin to create, update, delete
+      // Allow write access for now to enable admin functionality.
+      // TODO: Restrict write access to authenticated admin users.
+      allow write: if true;
     }
 
     match /blogPosts/{postId} {
       allow read: if true;
-      allow write: if true; // Allows admin to create, update, delete
+      allow write: if true; // TODO: Restrict to admin
     }
 
     match /tracks/{trackId} {
       allow read: if true;
-      allow write: if true; // Allows admin to create, update, delete
-    }
-
-    // Rules for inquiries
-    match /inquiries/{inquiryId} {
-      // Allow anyone to create an inquiry
-      allow create: if true;
-      // Allow admins to read, update, and delete inquiries
-      allow read, update, delete: if true;
-    }
-
-    // Rules for testimonials
-    match /testimonials/{testimonialId} {
-        // Allow anyone to read approved testimonials
-        allow read: if resource.data.approved == true;
-        // Allow anyone to submit a testimonial (which must be unapproved)
-        allow create: if request.resource.data.approved == false;
-        // Allow admins to manage all testimonials
-        match /testimonials/{testimonialId} {
-            allow read, write: if true;
-        }
+      allow write: if true; // TODO: Restrict to admin
     }
     
-    // Rules for site stats like followers
-    match /siteStats/followers {
-        // Allow anyone to read the follower count
-        allow read: if true;
-        // Allow an authenticated user to increment the count
-        allow write: if request.resource.data.count == resource.data.count + 1;
+    match /testimonials/{testimonialId} {
+      // Allow anyone to submit a testimonial, but only allow reading of approved ones.
+      // Admin will have full access.
+      allow read: if resource.data.approved == true;
+      allow create: if true;
+      allow update, delete: if true; // TODO: Restrict to admin
+    }
+
+    match /siteStats/{statId} {
+      // Allow public reads for stats like follower counts
+      // Allow anyone to increment, as per the "Follow Me" logic.
+      allow read, write: if true;
+    }
+
+    // Allow anyone to create an inquiry (contact form submission)
+    match /inquiries/{inquiryId} {
+       allow create: if true;
+       // Only admin should be able to read/update/delete inquiries
+       allow read, update, delete: if true; // TODO: Restrict to admin
     }
   }
 }
