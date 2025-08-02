@@ -1,4 +1,5 @@
 
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -7,27 +8,32 @@ import { ArrowRight, MessageSquare, Music } from 'lucide-react';
 import { ProjectCard } from '@/components/project-card';
 import { BlogCard } from '@/components/blog-card';
 import { MusicPlayer } from '@/components/music-player';
-import { collection, getDocs, orderBy, query, limit } from 'firebase/firestore';
+import { collection, getDocs, orderBy, query, limit, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import type { Project, Track, BlogPost } from '@/types';
+import type { Project, Track, BlogPost, Testimonial } from '@/types';
+import { TestimonialFormDialog } from '@/components/testimonial-form-dialog';
+import { TestimonialCard } from '@/components/testimonial-card';
 
 
 async function getLatestData() {
     const projectsQuery = query(collection(db, 'projects'), limit(4));
     const blogPostsQuery = query(collection(db, 'blogPosts'), orderBy('publishedAt', 'desc'), limit(2));
     const tracksQuery = query(collection(db, 'tracks'), orderBy('uploadedAt', 'desc'), limit(1));
+    const testimonialsQuery = query(collection(db, 'testimonials'), where('approved', '==', true), limit(3));
 
-    const [projectsSnapshot, blogPostsSnapshot, tracksSnapshot] = await Promise.all([
+
+    const [projectsSnapshot, blogPostsSnapshot, tracksSnapshot, testimonialsSnapshot] = await Promise.all([
         getDocs(projectsQuery),
         getDocs(blogPostsQuery),
-        getDocs(tracksQuery)
+        getDocs(tracksQuery),
+        getDocs(testimonialsQuery),
     ]);
 
     const latestProjects = projectsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
     
     const latestPosts = blogPostsSnapshot.docs.map(doc => {
         const data = doc.data();
-        const publishedAt = data.publishedAt.toDate ? data.publishedAt.toDate().toISOString() : data.publishedAt;
+        const publishedAt = data.publishedAt?.toDate ? data.publishedAt.toDate().toISOString() : data.publishedAt;
         return {
             id: doc.id,
             ...data,
@@ -37,12 +43,14 @@ async function getLatestData() {
 
     const latestTrack = tracksSnapshot.empty ? null : { id: tracksSnapshot.docs[0].id, ...tracksSnapshot.docs[0].data() } as Track;
 
-    return { latestProjects, latestPosts, latestTrack };
+    const latestTestimonials = testimonialsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Testimonial));
+
+    return { latestProjects, latestPosts, latestTrack, latestTestimonials };
 }
 
 
 export default async function Home() {
-  const { latestProjects, latestPosts, latestTrack } = await getLatestData();
+  const { latestProjects, latestPosts, latestTrack, latestTestimonials } = await getLatestData();
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -117,16 +125,31 @@ export default async function Home() {
           </section>
 
           <section id="testimonials">
-              <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary mb-8 text-center">
-                What People Are Saying
-              </h2>
-              <div className="text-center py-16 text-muted-foreground bg-card rounded-lg">
-                <p>No testimonials yet. Be the first to leave one!</p>
-                 <Button className="mt-4">
-                    <MessageSquare className="mr-2 h-4 w-4" />
-                    Drop Your Testimonial
-                </Button>
+              <div className="text-center mb-8">
+                <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary">
+                    What People Are Saying
+                </h2>
+                <div className="mt-4">
+                    <TestimonialFormDialog>
+                        <Button>
+                            <MessageSquare className="mr-2 h-4 w-4" />
+                            Drop Your Testimonial
+                        </Button>
+                   </TestimonialFormDialog>
+                </div>
               </div>
+              
+              {latestTestimonials.length > 0 ? (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {latestTestimonials.map((testimonial) => (
+                        <TestimonialCard key={testimonial.id} testimonial={testimonial} />
+                    ))}
+                </div>
+                ) : (
+                <div className="text-center py-16 text-muted-foreground bg-card rounded-lg">
+                    <p>No testimonials yet. Be the first to leave one!</p>
+                </div>
+              )}
           </section>
 
         </div>

@@ -1,11 +1,82 @@
+
+'use client';
+
+import { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { User, Image as ImageIcon, Code, Music, Rss, Handshake, Mail } from 'lucide-react';
 import Image from 'next/image';
+import { doc, getDoc, setDoc, increment } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
+
 
 export default function AboutPage() {
+  const [followers, setFollowers] = useState<number | null>(null);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
+
+  const followerDocRef = doc(db, 'siteStats', 'followers');
+
+  // Fetch initial follower count
+  useEffect(() => {
+    const fetchFollowerCount = async () => {
+      try {
+        const docSnap = await getDoc(followerDocRef);
+        if (docSnap.exists()) {
+          setFollowers(docSnap.data().count);
+        } else {
+          // If the document doesn't exist, initialize it
+          await setDoc(followerDocRef, { count: 1200000 }); // Initial mock count
+          setFollowers(1200000);
+        }
+      } catch (error) {
+        console.error("Error fetching follower count:", error);
+        toast({ title: "Error", description: "Could not fetch follower data.", variant: 'destructive'});
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchFollowerCount();
+  }, []);
+
+  // Check local storage for follow status
+  useEffect(() => {
+    const storedStatus = localStorage.getItem('isFollowingTfresh');
+    if (storedStatus === 'true') {
+      setIsFollowing(true);
+    }
+  }, []);
+
+  const handleFollowToggle = async () => {
+    if (isLoading) return;
+
+    try {
+      if (isFollowing) {
+        // Unfollow logic - we don't decrement the count as per your request
+        localStorage.setItem('isFollowingTfresh', 'false');
+        setIsFollowing(false);
+        toast({ title: "Unfollowed", description: "You are no longer following Tfresh." });
+      } else {
+        // Follow logic
+        await setDoc(followerDocRef, { count: increment(1) }, { merge: true });
+        localStorage.setItem('isFollowingTfresh', 'true');
+        setIsFollowing(true);
+        // Optimistically update the local state
+        setFollowers(prev => (prev ? prev + 1 : 1));
+        toast({ title: "Followed!", description: "Thanks for following Tfresh!" });
+      }
+    } catch (error) {
+       console.error("Error updating follower count:", error);
+       toast({ title: "Error", description: "An error occurred. Please try again.", variant: 'destructive'});
+    }
+  };
+
+
   return (
     <div className="container mx-auto px-0 md:px-4 py-8">
       <Card className="overflow-hidden border-0 md:border md:rounded-lg">
@@ -35,10 +106,14 @@ export default function AboutPage() {
             </div>
             <div className="flex items-center gap-4 pt-4 md:pt-0">
                <div className="text-center">
-                    <p className="font-bold text-xl">1.2M</p>
+                    <p className="font-bold text-xl">
+                      {followers ? followers.toLocaleString() : '1.2M'}
+                    </p>
                     <p className="text-sm text-muted-foreground">Followers</p>
                </div>
-               <Button>Follow Me</Button>
+               <Button onClick={handleFollowToggle} disabled={isLoading}>
+                {isFollowing ? 'Unfollow' : 'Follow Me'}
+               </Button>
             </div>
           </div>
           

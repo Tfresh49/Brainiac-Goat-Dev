@@ -74,3 +74,12 @@ export type AdminNavItem = {
   href: string;
   icon: keyof typeof icons;
 };
+
+export type Testimonial = {
+  id: string;
+  name: string;
+  role: string;
+  message: string;
+  approved: boolean;
+  createdAt: any;
+};
