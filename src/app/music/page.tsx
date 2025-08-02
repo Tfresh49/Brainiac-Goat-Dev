@@ -2,11 +2,11 @@
 import { MusicPlayer } from '@/components/music-player';
 import { Card, CardContent } from '@/components/ui/card';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import db from '@/lib/firebase-admin';
 import type { Track } from '@/types';
 
 async function getTracks(): Promise<Track[]> {
-    const tracksCol = query(collection(db(), 'tracks'), orderBy('uploadedAt', 'desc'));
+    const tracksCol = query(collection(db, 'tracks'), orderBy('uploadedAt', 'desc'));
     const trackSnapshot = await getDocs(tracksCol);
     return trackSnapshot.docs.map(doc => ({
         id: doc.id,

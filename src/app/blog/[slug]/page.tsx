@@ -5,13 +5,13 @@ import { Badge } from '@/components/ui/badge';
 import { Heart, Eye, MessageCircle, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import { collection, getDocs, query, where, limit, getDoc, doc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import db from '@/lib/firebase-admin';
 import type { BlogPost } from '@/types';
 
 // This function is required by Next.js to determine which dynamic routes to pre-render.
 export async function generateStaticParams() {
   try {
-    const postsCol = collection(db(), 'blogPosts');
+    const postsCol = collection(db, 'blogPosts');
     const postSnapshot = await getDocs(postsCol);
     const posts = postSnapshot.docs.map(doc => doc.data());
     return posts.map((post) => ({
@@ -25,7 +25,7 @@ export async function generateStaticParams() {
 
 async function getPost(slug: string): Promise<BlogPost | null> {
     try {
-        const q = query(collection(db(), "blogPosts"), where("slug", "==", slug), limit(1));
+        const q = query(collection(db, "blogPosts"), where("slug", "==", slug), limit(1));
         const querySnapshot = await getDocs(q);
 
         if (querySnapshot.empty) {

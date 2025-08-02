@@ -9,18 +9,17 @@ import { ProjectCard } from '@/components/project-card';
 import { BlogCard } from '@/components/blog-card';
 import { MusicPlayer } from '@/components/music-player';
 import { collection, getDocs, orderBy, query, limit, where } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import db from '@/lib/firebase-admin';
 import type { Project, Track, BlogPost, Testimonial } from '@/types';
 import { TestimonialFormDialog } from '@/components/testimonial-form-dialog';
 import { TestimonialCard } from '@/components/testimonial-card';
 
 
 async function getLatestData() {
-    const firestore = db();
-    const projectsQuery = query(collection(firestore, 'projects'), limit(4));
-    const blogPostsQuery = query(collection(firestore, 'blogPosts'), orderBy('publishedAt', 'desc'), limit(2));
-    const tracksQuery = query(collection(firestore, 'tracks'), orderBy('uploadedAt', 'desc'), limit(1));
-    const testimonialsQuery = query(collection(firestore, 'testimonials'), where('approved', '==', true), limit(3));
+    const projectsQuery = query(collection(db, 'projects'), limit(4));
+    const blogPostsQuery = query(collection(db, 'blogPosts'), orderBy('publishedAt', 'desc'), limit(2));
+    const tracksQuery = query(collection(db, 'tracks'), orderBy('uploadedAt', 'desc'), limit(1));
+    const testimonialsQuery = query(collection(db, 'testimonials'), where('approved', '==', true), limit(3));
 
 
     const [projectsSnapshot, blogPostsSnapshot, tracksSnapshot, testimonialsSnapshot] = await Promise.all([

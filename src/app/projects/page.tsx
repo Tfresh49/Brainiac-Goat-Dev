@@ -1,11 +1,11 @@
 
 import { ProjectCard } from '@/components/project-card';
 import { collection, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import db from '@/lib/firebase-admin';
 import type { Project } from '@/types';
 
 async function getProjects(): Promise<Project[]> {
-    const projectsCol = collection(db(), 'projects');
+    const projectsCol = collection(db, 'projects');
     const projectSnapshot = await getDocs(projectsCol);
     return projectSnapshot.docs.map(doc => ({
         id: doc.id,
