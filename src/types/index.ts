@@ -81,5 +81,5 @@ export type Testimonial = {
   role: string;
   message: string;
   approved: boolean;
-  createdAt: any;
+  createdAt: string | any; // Allow string for serializability
 };

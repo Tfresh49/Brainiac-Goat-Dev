@@ -43,7 +43,16 @@ async function getLatestData() {
 
     const latestTrack = tracksSnapshot.empty ? null : { id: tracksSnapshot.docs[0].id, ...tracksSnapshot.docs[0].data() } as Track;
 
-    const latestTestimonials = testimonialsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Testimonial));
+    const latestTestimonials = testimonialsSnapshot.docs.map(doc => {
+        const data = doc.data();
+        // Convert timestamp to a serializable format (ISO string)
+        const createdAt = data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString();
+        return {
+             id: doc.id,
+             ...data,
+             createdAt,
+        } as Testimonial;
+    });
 
     return { latestProjects, latestPosts, latestTrack, latestTestimonials };
 }
