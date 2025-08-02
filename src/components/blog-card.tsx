@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import type { BlogPost } from '@/types';
@@ -12,12 +13,15 @@ interface BlogCardProps {
 }
 
 export function BlogCard({ post }: BlogCardProps) {
+  // Ensure post and publishedAt are valid before formatting
+  const publishedDate = post.publishedAt ? new Date(post.publishedAt) : null;
+
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-primary/20 hover:shadow-lg hover:-translate-y-1 group">
       <Link href={`/blog/${post.slug}`} className="block">
         <div className="aspect-video relative overflow-hidden">
           <Image
-            src={post.image}
+            src={post.image || "https://placehold.co/600x400.png"}
             alt={post.title}
             data-ai-hint={post.imageHint}
             fill
@@ -26,9 +30,11 @@ export function BlogCard({ post }: BlogCardProps) {
         </div>
       </Link>
       <CardHeader>
-        <p className="text-sm text-muted-foreground">
-          {format(post.publishedAt, 'MMMM d, yyyy')}
-        </p>
+        {publishedDate && (
+          <p className="text-sm text-muted-foreground">
+            {format(publishedDate, 'MMMM d, yyyy')}
+          </p>
+        )}
         <CardTitle className="font-headline text-2xl">
           <Link href={`/blog/${post.slug}`} className="hover:text-primary transition-colors">
             {post.title}

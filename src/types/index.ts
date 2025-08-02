@@ -1,3 +1,4 @@
+
 import type { icons } from 'lucide-react';
 
 export type NavItem = {
@@ -32,6 +33,10 @@ export type Track = {
   cover: string;
   coverHint: string;
   audioSrc: string;
+  uploadedAt?: {
+      seconds: number;
+      nanoseconds: number;
+  } | any;
 };
 
 export type BlogPost = {
@@ -42,7 +47,7 @@ export type BlogPost = {
   content: string;
   image: string;
   imageHint: string;
-  publishedAt: Date;
+  publishedAt: string | Date; // Allow both string and Date
   tags: string[];
   stats: {
     likes: number;

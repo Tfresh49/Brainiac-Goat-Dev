@@ -1,4 +1,5 @@
-import type { Project, Track, NavItem, BlogPost, Inquiry, AdminNavItem } from '@/types';
+
+import type { NavItem, AdminNavItem } from '@/types';
 
 export const navItems: NavItem[] = [
   {
@@ -65,11 +66,3 @@ export const adminNavItems: AdminNavItem[] = [
         icon: 'MessageSquare',
     }
 ];
-
-export const projects: Project[] = [];
-
-export const tracks: Track[] = [];
-
-export const inquiries: Inquiry[] = [];
-
-export const blogPosts: BlogPost[] = [];

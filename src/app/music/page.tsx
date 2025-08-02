@@ -1,8 +1,23 @@
-import { MusicPlayer } from '@/components/music-player';
-import { tracks } from '@/lib/data';
-import { Card, CardContent } from '@/components/ui/card';
 
-export default function MusicPage() {
+import { MusicPlayer } from '@/components/music-player';
+import { Card, CardContent } from '@/components/ui/card';
+import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { Track } from '@/types';
+
+async function getTracks(): Promise<Track[]> {
+    const tracksCol = query(collection(db, 'tracks'), orderBy('uploadedAt', 'desc'));
+    const trackSnapshot = await getDocs(tracksCol);
+    return trackSnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+    } as Track));
+}
+
+
+export default async function MusicPage() {
+  const tracks = await getTracks();
+
   return (
     <div className="container mx-auto px-4 py-8 md:py-16">
       <header className="text-center mb-12">

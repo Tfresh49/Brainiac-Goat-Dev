@@ -1,7 +1,22 @@
-import { ProjectCard } from '@/components/project-card';
-import { projects } from '@/lib/data';
 
-export default function ProjectsPage() {
+import { ProjectCard } from '@/components/project-card';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { Project } from '@/types';
+
+async function getProjects(): Promise<Project[]> {
+    const projectsCol = collection(db, 'projects');
+    const projectSnapshot = await getDocs(projectsCol);
+    return projectSnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+    } as Project));
+}
+
+
+export default async function ProjectsPage() {
+  const projects = await getProjects();
+
   return (
     <div className="container mx-auto px-4 py-8 md:py-16">
       <header className="text-center mb-12">

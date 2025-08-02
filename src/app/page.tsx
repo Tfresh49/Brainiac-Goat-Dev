@@ -1,18 +1,48 @@
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { HeroSlideshow } from '@/components/hero-slideshow';
-import { projects, tracks, blogPosts } from '@/lib/data';
 import { ArrowRight, MessageSquare, Music } from 'lucide-react';
 import { ProjectCard } from '@/components/project-card';
 import { BlogCard } from '@/components/blog-card';
 import { MusicPlayer } from '@/components/music-player';
+import { collection, getDocs, orderBy, query, limit } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { Project, Track, BlogPost } from '@/types';
 
 
-export default function Home() {
-  const latestProjects = projects.slice(0, 4);
-  const latestPosts = blogPosts.slice(0, 2);
-  const latestTrack = tracks.length > 0 ? tracks[0] : null;
+async function getLatestData() {
+    const projectsQuery = query(collection(db, 'projects'), limit(4));
+    const blogPostsQuery = query(collection(db, 'blogPosts'), orderBy('publishedAt', 'desc'), limit(2));
+    const tracksQuery = query(collection(db, 'tracks'), orderBy('uploadedAt', 'desc'), limit(1));
+
+    const [projectsSnapshot, blogPostsSnapshot, tracksSnapshot] = await Promise.all([
+        getDocs(projectsQuery),
+        getDocs(blogPostsQuery),
+        getDocs(tracksQuery)
+    ]);
+
+    const latestProjects = projectsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
+    
+    const latestPosts = blogPostsSnapshot.docs.map(doc => {
+        const data = doc.data();
+        const publishedAt = data.publishedAt.toDate ? data.publishedAt.toDate().toISOString() : data.publishedAt;
+        return {
+            id: doc.id,
+            ...data,
+            publishedAt,
+        } as BlogPost;
+    });
+
+    const latestTrack = tracksSnapshot.empty ? null : { id: tracksSnapshot.docs[0].id, ...tracksSnapshot.docs[0].data() } as Track;
+
+    return { latestProjects, latestPosts, latestTrack };
+}
+
+
+export default async function Home() {
+  const { latestProjects, latestPosts, latestTrack } = await getLatestData();
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -32,8 +62,8 @@ export default function Home() {
               </Button>
             </div>
             {latestProjects.length > 0 ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-                {latestProjects.map((project, index) => (
+              <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
+                {latestProjects.map((project) => (
                   <ProjectCard key={project.id} project={project} />
                 ))}
               </div>

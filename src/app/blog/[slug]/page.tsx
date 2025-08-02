@@ -1,19 +1,48 @@
+
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { blogPosts } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Heart, Eye, MessageCircle, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
+import { collection, getDocs, query, where, limit, getDoc, doc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { BlogPost } from '@/types';
 
 // This function is required by Next.js to determine which dynamic routes to pre-render.
-// Since we are not using static data anymore, we return an empty array.
 export async function generateStaticParams() {
-  return [];
+  const postsCol = collection(db, 'blogPosts');
+  const postSnapshot = await getDocs(postsCol);
+  const posts = postSnapshot.docs.map(doc => doc.data());
+  return posts.map((post) => ({
+    slug: post.slug,
+  }));
+}
+
+async function getPost(slug: string): Promise<BlogPost | null> {
+    const q = query(collection(db, "blogPosts"), where("slug", "==", slug), limit(1));
+    const querySnapshot = await getDocs(q);
+
+    if (querySnapshot.empty) {
+        return null;
+    }
+
+    const postDoc = querySnapshot.docs[0];
+    const postData = postDoc.data();
+    
+    // Ensure publishedAt is a serializable format (string)
+    const publishedAt = postData.publishedAt.toDate ? postData.publishedAt.toDate().toISOString() : postData.publishedAt;
+
+    return {
+        id: postDoc.id,
+        ...postData,
+        publishedAt: new Date(publishedAt)
+    } as BlogPost;
 }
 
 
 // Helper component to render simple markdown-like content
 const SimpleMarkdown = ({ content }: { content: string }) => {
+  if (!content) return null;
   const blocks = content.trim().split(/(\n```(?:javascript)?\n[\s\S]*?\n```\n)/g);
 
   return (
@@ -48,14 +77,10 @@ const SimpleMarkdown = ({ content }: { content: string }) => {
 };
 
 
-export default function BlogPostPage({ params }: { params: { slug: string } }) {
-  // In a real app, you would fetch this data from a CMS or database
-  const post = blogPosts.find((p) => p.slug === params.slug);
+export default async function BlogPostPage({ params }: { params: { slug: string } }) {
+  const post = await getPost(params.slug);
 
   if (!post) {
-    // If no post is found (e.g., when data is fetched dynamically), 
-    // you might show a loading state or a specific "not found" message.
-    // For now, we'll keep the notFound() for cases where a slug truly doesn't exist.
     notFound();
   }
 
@@ -76,8 +101,8 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-muted-foreground">
              <div className="flex items-center gap-2">
                 <Calendar className="h-5 w-5" />
-                <time dateTime={post.publishedAt.toISOString()}>
-                    {format(post.publishedAt, 'MMMM d, yyyy')}
+                <time dateTime={new Date(post.publishedAt).toISOString()}>
+                    {format(new Date(post.publishedAt), 'MMMM d, yyyy')}
                 </time>
              </div>
              <div className="flex items-center gap-6">

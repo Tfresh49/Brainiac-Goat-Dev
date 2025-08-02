@@ -1,7 +1,27 @@
-import { BlogCard } from '@/components/blog-card';
-import { blogPosts } from '@/lib/data';
 
-export default function BlogPage() {
+import { BlogCard } from '@/components/blog-card';
+import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { BlogPost } from '@/types';
+
+async function getBlogPosts(): Promise<BlogPost[]> {
+    const postsCol = query(collection(db, 'blogPosts'), orderBy('publishedAt', 'desc'));
+    const postSnapshot = await getDocs(postsCol);
+    return postSnapshot.docs.map(doc => {
+        const data = doc.data();
+        // Convert Firestore Timestamp to Date, then to ISO string for serialization
+        const publishedAt = data.publishedAt.toDate ? data.publishedAt.toDate().toISOString() : data.publishedAt;
+        return {
+            id: doc.id,
+            ...data,
+            publishedAt,
+        } as BlogPost;
+    });
+}
+
+export default async function BlogPage() {
+  const blogPosts = await getBlogPosts();
+
   return (
     <div className="container mx-auto px-4 py-8 md:py-16">
       <header className="text-center mb-12">
