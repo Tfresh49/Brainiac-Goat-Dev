@@ -16,6 +16,7 @@ import type { Track } from "@/types";
 import { uploadImage } from "@/lib/imgbb";
 import { uploadFileToFilesFm } from "@/lib/filesfm";
 import Link from "next/link";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 
 export default function AdminMusicPage() {
@@ -83,7 +84,6 @@ export default function AdminMusicPage() {
                 };
 
                 const handleDelete = async(trackId: string) => {
-                    if (!confirm("Are you sure you want to delete this track? This action cannot be undone.")) return;
                     try {
                         await deleteDoc(doc(db(), "tracks", trackId));
                         toast({
@@ -130,6 +130,9 @@ export default function AdminMusicPage() {
                         }
 
                         if (audioFile) {
+                            if (!process.env.NEXT_PUBLIC_FILES_FM_API_KEY) {
+                                throw new Error("files.fm API key is not configured. Cannot upload audio.");
+                            }
                             toast({
                                 title: "Uploading audio file..."
                             });
@@ -240,7 +243,7 @@ export default function AdminMusicPage() {
                         editingTrack ? 'Edit Track' : 'Upload New Track'
                     } < /DialogTitle> <
                     DialogDescription >
-                    Enter the details for your music track.You must have a files.fm API key set in your.env file. <
+                    Enter the details for your music track. Note: files.fm API upload is currently paused. <
                     /DialogDescription> <
                     /DialogHeader> <
                     div className = "grid gap-4 py-4" >
@@ -357,13 +360,25 @@ export default function AdminMusicPage() {
                                                 size = "icon"
                                                 onClick = {
                                                     () => handleEditClick(track)
-                                                } > < Edit className = "h-4 w-4" / > < /Button> <
-                                                Button variant = "ghost"
-                                                size = "icon"
-                                                className = "text-destructive"
-                                                onClick = {
-                                                    () => handleDelete(track.id)
-                                                } > < Trash2 className = "h-4 w-4" / > < /Button> <
+                                                } > < Edit className = "h-4 w-4" / > < /Button>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="text-destructive"><Trash2 className="h-4 w-4"/></Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This action cannot be undone. This will permanently delete this track.
+                                                        </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => handleDelete(track.id)}>Delete</AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                                <
                                                 /TableCell> <
                                                 /TableRow>
                                             ))
@@ -381,61 +396,6 @@ export default function AdminMusicPage() {
                                 /CardContent> <
                                 /Card>
                         )
-                    } <
-                    /content>
-                </change>
-                <change>
-                    <file>/src/lib/filesfm.ts</file>
-                    <description/>
-                    <content><![CDATA[
-'use server';
+                    }
 
-export async function uploadFileToFilesFm(file: File): Promise<string | null> {
-  const apiKey = process.env.FILES_FM_API_KEY;
-  if (!apiKey) {
-    console.error('files.fm API key is not configured in .env file.');
-    // We throw an error here so it can be caught by the calling function
-    throw new Error('Server configuration error: files.fm API key is missing.');
-  }
-
-  const formData = new FormData();
-  formData.append('file', file);
-
-  try {
-    const response = await fetch('https://api.files.fm/v2/files/upload', {
-      method: 'POST',
-      headers: {
-        'api-key': apiKey,
-      },
-      body: formData,
-    });
-
-    const result = await response.json();
-
-    if (response.ok && result.status === 'success' && result.data?.id) {
-      const fileId = result.data.id;
-      const infoResponse = await fetch(`https://api.files.fm/v2/files/get?files_id[]=${fileId}`, {
-         headers: {
-           'api-key': apiKey,
-         }
-      });
-      const infoResult = await infoResponse.json();
-
-      if(infoResult.status === 'success' && infoResult.data?.[fileId]?.download_url) {
-         return infoResult.data[fileId].download_url;
-      } else {
-        console.error('files.fm get info failed:', infoResult);
-        throw new Error('Could not retrieve file URL after upload.');
-      }
-    } else {
-      console.error('files.fm upload failed:', result);
-      throw new Error(`File upload failed: ${result.error?.message || 'Unknown error'}`);
-    }
-  } catch (error) {
-    console.error('Error uploading to files.fm:', error);
-    // Re-throw the error to be handled by the calling function
-    throw error;
-  }
-}
-
-                    
+    

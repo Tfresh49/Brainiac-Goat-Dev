@@ -16,6 +16,7 @@ import { db } from "@/lib/firebase";
 import type { Project } from "@/types";
 import { uploadImage } from "@/lib/imgbb";
 import Link from "next/link";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 export default function AdminProjectsPage() {
     const [projects, setProjects] = useState<Project[]>([]);
@@ -73,7 +74,6 @@ export default function AdminProjectsPage() {
     }
     
     const handleDelete = async (projectId: string) => {
-        if (!confirm("Are you sure you want to delete this project?")) return;
         try {
             await deleteDoc(doc(db(), "projects", projectId));
             toast({ title: "Success", description: "Project deleted successfully." });
@@ -223,7 +223,23 @@ export default function AdminProjectsPage() {
                                     <TableCell>{project.tags.join(', ')}</TableCell>
                                     <TableCell className="text-right">
                                         <Button variant="ghost" size="icon" onClick={() => handleEditClick(project)}><Edit className="h-4 w-4"/></Button>
-                                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDelete(project.id)}><Trash2 className="h-4 w-4"/></Button>
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button variant="ghost" size="icon" className="text-destructive"><Trash2 className="h-4 w-4"/></Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    This action cannot be undone. This will permanently delete the project.
+                                                </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => handleDelete(project.id)}>Delete</AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
                                     </TableCell>
                                 </TableRow>
                             ))}
@@ -239,3 +255,5 @@ export default function AdminProjectsPage() {
         </Card>
     )
 }
+
+    

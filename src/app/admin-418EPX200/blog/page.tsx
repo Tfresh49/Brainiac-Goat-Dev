@@ -9,7 +9,6 @@ import { PlusCircle, Edit, Trash2, ArrowLeft } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { collection, addDoc, getDocs, deleteDoc, doc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -17,6 +16,8 @@ import type { BlogPost } from "@/types";
 import { format } from "date-fns";
 import { uploadImage } from "@/lib/imgbb";
 import Link from "next/link";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { MarkdownEditor } from "@/components/markdown-editor";
 
 export default function AdminBlogPage() {
     const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -70,7 +71,6 @@ export default function AdminBlogPage() {
     }
     
     const handleDelete = async (postId: string) => {
-        if (!confirm("Are you sure you want to delete this post?")) return;
         try {
             await deleteDoc(doc(db(), "blogPosts", postId));
             toast({ title: "Success", description: "Blog post deleted successfully." });
@@ -160,38 +160,38 @@ export default function AdminBlogPage() {
                                 New Post
                             </Button>
                         </DialogTrigger>
-                        <DialogContent className="sm:max-w-[625px]">
-                            <form onSubmit={handleSubmit}>
+                        <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
+                            <form onSubmit={handleSubmit} className="flex flex-col h-full">
                                 <DialogHeader>
                                     <DialogTitle>{editingPost ? 'Edit Blog Post' : 'Create New Blog Post'}</DialogTitle>
                                     <DialogDescription>
                                         Fill out the details for your blog post.
                                     </DialogDescription>
                                 </DialogHeader>
-                                <div className="grid gap-4 py-4">
-                                    <div className="grid grid-cols-4 items-center gap-4">
-                                        <Label htmlFor="title" className="text-right">Title</Label>
-                                        <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} className="col-span-3" />
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="title">Title</Label>
+                                        <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} />
                                     </div>
-                                    <div className="grid grid-cols-4 items-center gap-4">
-                                        <Label htmlFor="excerpt" className="text-right">Excerpt</Label>
-                                        <Textarea id="excerpt" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} className="col-span-3" />
+                                    <div className="space-y-2">
+                                        <Label htmlFor="tags">Tags</Label>
+                                        <Input id="tags" placeholder="react, nextjs, music" value={tags} onChange={(e) => setTags(e.target.value)} />
                                     </div>
-                                     <div className="grid grid-cols-4 items-center gap-4">
-                                        <Label htmlFor="content" className="text-right">Content</Label>
-                                        <Textarea id="content" value={content} onChange={(e) => setContent(e.target.value)} className="col-span-3" rows={8}/>
+                                     <div className="md:col-span-2 space-y-2">
+                                        <Label htmlFor="excerpt">Excerpt</Label>
+                                        <Input id="excerpt" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} />
                                     </div>
-                                    <div className="grid grid-cols-4 items-center gap-4">
-                                        <Label htmlFor="tags" className="text-right">Tags</Label>
-                                        <Input id="tags" placeholder="react, nextjs, music" value={tags} onChange={(e) => setTags(e.target.value)} className="col-span-3" />
+                                    <div className="space-y-2">
+                                        <Label htmlFor="image">Cover Image</Label>
+                                        <Input id="image" type="file" onChange={(e) => setImageFile(e.target.files ? e.target.files[0] : null)} />
+                                        {editingPost?.image && <div className="text-sm text-muted-foreground">Current image will be kept if no new one is uploaded.</div>}
                                     </div>
-                                     <div className="grid grid-cols-4 items-center gap-4">
-                                        <Label htmlFor="image" className="text-right">Image</Label>
-                                        <Input id="image" type="file" onChange={(e) => setImageFile(e.target.files ? e.target.files[0] : null)} className="col-span-3" />
-                                    </div>
-                                    {editingPost?.image && <div className="text-right col-span-4 text-sm text-muted-foreground">Current image will be kept if no new one is uploaded.</div>}
                                 </div>
-                                <DialogFooter>
+                                <div className="flex-grow flex flex-col min-h-0">
+                                    <Label htmlFor="content" className="mb-2">Content</Label>
+                                    <MarkdownEditor value={content} onChange={setContent} />
+                                </div>
+                                <DialogFooter className="mt-4">
                                     <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
                                     <Button type="submit" disabled={isSubmitting}>
                                         {isSubmitting ? 'Saving...' : editingPost ? 'Update Post' : 'Create Post'}
@@ -221,7 +221,23 @@ export default function AdminBlogPage() {
                                     <TableCell>{format(new Date(post.publishedAt), 'PP')}</TableCell>
                                     <TableCell className="text-right">
                                         <Button variant="ghost" size="icon" onClick={() => handleEditClick(post)}><Edit className="h-4 w-4"/></Button>
-                                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDelete(post.id)}><Trash2 className="h-4 w-4"/></Button>
+                                         <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button variant="ghost" size="icon" className="text-destructive"><Trash2 className="h-4 w-4"/></Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    This action cannot be undone. This will permanently delete this blog post.
+                                                </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => handleDelete(post.id)}>Delete</AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
                                     </TableCell>
                                 </TableRow>
                             ))}
@@ -237,3 +253,5 @@ export default function AdminBlogPage() {
         </Card>
     )
 }
+
+    
