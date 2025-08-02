@@ -103,7 +103,7 @@ export default function AdminMusicPage() {
                 if (uploadedAudioUrl) {
                     audioUrl = uploadedAudioUrl;
                 } else {
-                     throw new Error("Audio file upload to Catbox failed.");
+                     throw new Error("Audio file upload to Catbox failed. Please check your user hash or try again later.");
                 }
             }
 
