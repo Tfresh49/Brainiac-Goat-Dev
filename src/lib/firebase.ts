@@ -1,7 +1,8 @@
 
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
+// We are not using Firebase Storage anymore, so we can remove it.
+// import { getStorage } from "firebase/storage";
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
@@ -17,7 +18,8 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const db = getFirestore(app);
-const storage = getStorage(app);
+// We are not using Firebase Storage anymore, so we can remove it.
+// const storage = getStorage(app);
 const auth = getAuth(app);
 
-export { app, db, storage, auth };
+export { app, db, auth };

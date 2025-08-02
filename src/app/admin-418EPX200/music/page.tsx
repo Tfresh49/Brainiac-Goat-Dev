@@ -11,10 +11,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { collection, addDoc, getDocs, deleteDoc, doc, updateDoc, serverTimestamp } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
-import { db, storage } from "@/lib/firebase";
+import { db } from "@/lib/firebase";
 import type { Track } from "@/types";
 import { uploadImage } from "@/lib/imgbb";
+import { uploadFile } from "@/lib/catbox";
+
 
 export default function AdminMusicPage() {
     const [tracks, setTracks] = useState<(Track & { uploadedAt?: any })[]>([]);
@@ -64,17 +65,9 @@ export default function AdminMusicPage() {
     };
 
     const handleDelete = async (track: Track & { uploadedAt?: any }) => {
-        if (!confirm("Are you sure you want to delete this track? This will also remove the audio and cover from storage.")) return;
+        if (!confirm("Are you sure you want to delete this track? This action cannot be undone.")) return;
         try {
-            // Delete Firestore document
             await deleteDoc(doc(db, "tracks", track.id));
-
-            // Delete audio file from Firebase Storage
-            if(track.audioSrc) {
-                const audioRef = ref(storage, track.audioSrc);
-                await deleteObject(audioRef);
-            }
-            
             toast({ title: "Success", description: "Track deleted successfully." });
             fetchTracks();
         } catch (error) {
@@ -105,9 +98,12 @@ export default function AdminMusicPage() {
             }
 
             if (audioFile) {
-                const audioRef = ref(storage, `music/${Date.now()}_${audioFile.name}`);
-                const snapshot = await uploadBytes(audioRef, audioFile);
-                audioUrl = await getDownloadURL(snapshot.ref);
+                const uploadedAudioUrl = await uploadFile(audioFile);
+                if (uploadedAudioUrl) {
+                    audioUrl = uploadedAudioUrl;
+                } else {
+                     throw new Error("Audio file upload failed.");
+                }
             }
 
             const trackData = {
@@ -189,6 +185,8 @@ export default function AdminMusicPage() {
                                     </Label>
                                     <Input id="audio" type="file" accept="audio/*" onChange={e => setAudioFile(e.target.files ? e.target.files[0] : null)} className="col-span-3" />
                                 </div>
+                                {editingTrack?.audioSrc && !audioFile && <div className="text-right col-span-4 text-sm text-muted-foreground">Current audio file will be kept.</div>}
+                                {editingTrack?.cover && !coverFile && <div className="text-right col-span-4 text-sm text-muted-foreground">Current cover image will be kept.</div>}
                             </div>
                             <DialogFooter>
                                 <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>

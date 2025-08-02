@@ -1,6 +1,8 @@
+
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    // This is now unused, but we'll keep the permissive rule for now.
     match /{allPaths=**} {
       allow read, write: if true;
     }
