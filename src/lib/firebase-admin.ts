@@ -3,14 +3,14 @@ import admin from 'firebase-admin';
 
 // This function initializes and returns the Firestore instance, or null if not configured.
 function initializeAdminApp() {
+  if (admin.apps.length > 0) {
+    return admin.app();
+  }
+
   const hasRequiredEnvVars =
     process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID &&
     process.env.FIREBASE_CLIENT_EMAIL &&
     process.env.FIREBASE_PRIVATE_KEY;
-
-  if (admin.apps.length) {
-    return admin.firestore();
-  }
 
   if (!hasRequiredEnvVars) {
     console.warn(
@@ -20,23 +20,22 @@ function initializeAdminApp() {
   }
 
   try {
-    admin.initializeApp({
+    const adminApp = admin.initializeApp({
       credential: admin.credential.cert({
         projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
         clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
         privateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
       }),
-      databaseURL: `https://${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}.firebaseio.com`,
+      databaseURL: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL,
     });
-     return admin.firestore();
+    return adminApp;
   } catch (error) {
     console.error('Firebase admin initialization error', error);
-     if (error instanceof Error) {
-       throw new Error(`Failed to initialize Firebase Admin SDK: ${error.message}`);
-     }
-     throw new Error('An unknown error occurred during Firebase Admin SDK initialization.');
+    return null;
   }
 }
 
-const db = initializeAdminApp();
+const adminApp = initializeAdminApp();
+const db = adminApp ? admin.firestore() : null;
+
 export default db;
