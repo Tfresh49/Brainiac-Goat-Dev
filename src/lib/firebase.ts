@@ -1,7 +1,7 @@
 
-import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
-import { getFirestore, Firestore } from "firebase/firestore";
-import { getAuth, Auth } from "firebase/auth";
+import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
+import { getFirestore, type Firestore } from "firebase/firestore";
+import { getAuth, type Auth } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -12,24 +12,28 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
+let app: FirebaseApp;
+let auth: Auth;
+let firestore: Firestore;
 
-// Singleton pattern to ensure single instance of Firebase services
-const getFirebaseApp = (): FirebaseApp => {
-    if (getApps().length > 0) {
-        return getApp();
+if (typeof window !== 'undefined' && getApps().length === 0) {
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  firestore = getFirestore(app);
+} else if (getApps().length > 0) {
+  app = getApp();
+  auth = getAuth(app);
+  firestore = getFirestore(app);
+}
+
+function getFirebaseDb() {
+    if (!firestore) {
+        // This is a fallback for server-side rendering, though the config above should handle it.
+        const serverApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+        firestore = getFirestore(serverApp);
     }
-    return initializeApp(firebaseConfig);
-};
+    return firestore;
+}
 
-const getFirebaseAuth = (): Auth => {
-    return getAuth(getFirebaseApp());
-};
-
-const getFirebaseDb = (): Firestore => {
-    return getFirestore(getFirebaseApp());
-};
-
-// Export singleton instances
-export const app = getFirebaseApp();
-export const auth = getFirebaseAuth();
-export const db = getFirebaseDb; // Export as a function to be called where needed
+export { app, auth };
+export const db = getFirebaseDb;
