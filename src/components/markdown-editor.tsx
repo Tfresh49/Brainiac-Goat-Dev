@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/tooltip';
 import {
   Bold, Code, Heading1, Heading2, Heading3, Link as LinkIcon, List,
-  ListOrdered, Quote, Eye as EyeIcon, Image as ImageIcon
+  ListOrdered, Quote, Eye as EyeIcon, Image as ImageIcon, Italic
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Separator } from './ui/separator';
