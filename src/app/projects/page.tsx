@@ -1,16 +1,22 @@
 
+
 import { ProjectCard } from '@/components/project-card';
 import { collection, getDocs } from 'firebase/firestore';
 import db from '@/lib/firebase-admin';
 import type { Project } from '@/types';
 
 async function getProjects(): Promise<Project[]> {
-    const projectsCol = collection(db, 'projects');
-    const projectSnapshot = await getDocs(projectsCol);
-    return projectSnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-    } as Project));
+    try {
+        const projectsCol = collection(db, 'projects');
+        const projectSnapshot = await getDocs(projectsCol);
+        return projectSnapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data(),
+        } as Project));
+    } catch (error) {
+        console.error("Could not fetch projects, likely due to missing Firebase Admin credentials:", error);
+        return [];
+    }
 }
 
 

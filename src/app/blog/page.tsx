@@ -1,22 +1,28 @@
 
+
 import { BlogCard } from '@/components/blog-card';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import db from '@/lib/firebase-admin';
 import type { BlogPost } from '@/types';
 
 async function getBlogPosts(): Promise<BlogPost[]> {
-    const postsCol = query(collection(db, 'blogPosts'), orderBy('publishedAt', 'desc'));
-    const postSnapshot = await getDocs(postsCol);
-    return postSnapshot.docs.map(doc => {
-        const data = doc.data();
-        // Convert Firestore Timestamp to Date, then to ISO string for serialization
-        const publishedAt = data.publishedAt.toDate ? data.publishedAt.toDate().toISOString() : data.publishedAt;
-        return {
-            id: doc.id,
-            ...data,
-            publishedAt,
-        } as BlogPost;
-    });
+    try {
+        const postsCol = query(collection(db, 'blogPosts'), orderBy('publishedAt', 'desc'));
+        const postSnapshot = await getDocs(postsCol);
+        return postSnapshot.docs.map(doc => {
+            const data = doc.data();
+            // Convert Firestore Timestamp to Date, then to ISO string for serialization
+            const publishedAt = data.publishedAt.toDate ? data.publishedAt.toDate().toISOString() : data.publishedAt;
+            return {
+                id: doc.id,
+                ...data,
+                publishedAt,
+            } as BlogPost;
+        });
+    } catch (error) {
+        console.error("Could not fetch blog posts, likely due to missing Firebase Admin credentials:", error);
+        return [];
+    }
 }
 
 export default async function BlogPage() {

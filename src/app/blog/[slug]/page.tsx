@@ -1,4 +1,5 @@
 
+
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
@@ -18,7 +19,7 @@ export async function generateStaticParams() {
       slug: post.slug,
     }));
   } catch(error) {
-    console.error("Failed to generate static params for blog posts:", error);
+    console.error("Failed to generate static params for blog posts, likely due to missing Firebase Admin credentials:", error);
     return [];
   }
 }

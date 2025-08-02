@@ -16,45 +16,51 @@ import { TestimonialCard } from '@/components/testimonial-card';
 
 
 async function getLatestData() {
-    const projectsQuery = query(collection(db, 'projects'), limit(4));
-    const blogPostsQuery = query(collection(db, 'blogPosts'), orderBy('publishedAt', 'desc'), limit(2));
-    const tracksQuery = query(collection(db, 'tracks'), orderBy('uploadedAt', 'desc'), limit(1));
-    const testimonialsQuery = query(collection(db, 'testimonials'), where('approved', '==', true), limit(3));
+    try {
+        const projectsQuery = query(collection(db, 'projects'), limit(4));
+        const blogPostsQuery = query(collection(db, 'blogPosts'), orderBy('publishedAt', 'desc'), limit(2));
+        const tracksQuery = query(collection(db, 'tracks'), orderBy('uploadedAt', 'desc'), limit(1));
+        const testimonialsQuery = query(collection(db, 'testimonials'), where('approved', '==', true), limit(3));
 
 
-    const [projectsSnapshot, blogPostsSnapshot, tracksSnapshot, testimonialsSnapshot] = await Promise.all([
-        getDocs(projectsQuery),
-        getDocs(blogPostsQuery),
-        getDocs(tracksQuery),
-        getDocs(testimonialsQuery),
-    ]);
+        const [projectsSnapshot, blogPostsSnapshot, tracksSnapshot, testimonialsSnapshot] = await Promise.all([
+            getDocs(projectsQuery),
+            getDocs(blogPostsQuery),
+            getDocs(tracksQuery),
+            getDocs(testimonialsQuery),
+        ]);
 
-    const latestProjects = projectsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
-    
-    const latestPosts = blogPostsSnapshot.docs.map(doc => {
-        const data = doc.data();
-        const publishedAt = data.publishedAt?.toDate ? data.publishedAt.toDate().toISOString() : data.publishedAt;
-        return {
-            id: doc.id,
-            ...data,
-            publishedAt,
-        } as BlogPost;
-    });
+        const latestProjects = projectsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
+        
+        const latestPosts = blogPostsSnapshot.docs.map(doc => {
+            const data = doc.data();
+            const publishedAt = data.publishedAt?.toDate ? data.publishedAt.toDate().toISOString() : data.publishedAt;
+            return {
+                id: doc.id,
+                ...data,
+                publishedAt,
+            } as BlogPost;
+        });
 
-    const latestTrack = tracksSnapshot.empty ? null : { id: tracksSnapshot.docs[0].id, ...tracksSnapshot.docs[0].data() } as Track;
+        const latestTrack = tracksSnapshot.empty ? null : { id: tracksSnapshot.docs[0].id, ...tracksSnapshot.docs[0].data() } as Track;
 
-    const latestTestimonials = testimonialsSnapshot.docs.map(doc => {
-        const data = doc.data();
-        // Convert timestamp to a serializable format (ISO string)
-        const createdAt = data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString();
-        return {
-             id: doc.id,
-             ...data,
-             createdAt,
-        } as Testimonial;
-    });
+        const latestTestimonials = testimonialsSnapshot.docs.map(doc => {
+            const data = doc.data();
+            // Convert timestamp to a serializable format (ISO string)
+            const createdAt = data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString();
+            return {
+                 id: doc.id,
+                 ...data,
+                 createdAt,
+            } as Testimonial;
+        });
 
-    return { latestProjects, latestPosts, latestTrack, latestTestimonials };
+        return { latestProjects, latestPosts, latestTrack, latestTestimonials };
+    } catch(error) {
+        console.error("Could not fetch latest data, likely due to missing Firebase Admin credentials:", error);
+        // Return empty arrays to allow the page to render without crashing.
+        return { latestProjects: [], latestPosts: [], latestTrack: null, latestTestimonials: [] };
+    }
 }
 
 
