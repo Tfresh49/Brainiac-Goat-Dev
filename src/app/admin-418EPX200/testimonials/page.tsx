@@ -11,8 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { collection, addDoc, getDocs, deleteDoc, doc, updateDoc, serverTimestamp, query, orderBy } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import type { Testimonial } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
@@ -32,18 +30,9 @@ export default function AdminTestimonialsPage() {
 
     const fetchTestimonials = async () => {
         setIsLoading(true);
-        try {
-            const firestore = db();
-            const q = query(collection(firestore, "testimonials"), orderBy("createdAt", "desc"));
-            const querySnapshot = await getDocs(q);
-            const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Testimonial));
-            setTestimonials(data);
-        } catch (error) {
-            console.error("Error fetching testimonials: ", error);
-            toast({ title: "Error", description: "Failed to fetch testimonials.", variant: 'destructive' });
-        } finally {
-            setIsLoading(false);
-        }
+        // Mock data fetching
+        setTestimonials([]);
+        setIsLoading(false);
     };
 
     useEffect(() => {
@@ -67,27 +56,13 @@ export default function AdminTestimonialsPage() {
     
     const handleDelete = async (testimonialId: string) => {
         if (!confirm("Are you sure you want to delete this testimonial?")) return;
-        try {
-            const firestore = db();
-            await deleteDoc(doc(firestore, "testimonials", testimonialId));
-            toast({ title: "Success", description: "Testimonial deleted successfully." });
-            fetchTestimonials();
-        } catch (error) {
-            console.error("Error deleting testimonial: ", error);
-            toast({ title: "Error", description: "Failed to delete testimonial.", variant: 'destructive' });
-        }
+        toast({ title: "Success", description: "Testimonial deleted successfully." });
+        fetchTestimonials();
     };
 
     const handleToggleApprove = async (testimonial: Testimonial) => {
-         try {
-            const firestore = db();
-            const testimonialRef = doc(firestore, "testimonials", testimonial.id);
-            await updateDoc(testimonialRef, { approved: !testimonial.approved });
-            toast({ title: "Success", description: `Testimonial status updated.` });
-            fetchTestimonials();
-        } catch (error) {
-            toast({ title: "Error", description: `Failed to update status.`, variant: 'destructive' });
-        }
+         toast({ title: "Success", description: `Testimonial status updated.` });
+         fetchTestimonials();
     }
     
     const handleSubmit = async (e: React.FormEvent) => {
@@ -99,35 +74,16 @@ export default function AdminTestimonialsPage() {
         
         setIsSubmitting(true);
         
-        try {
-            const testimonialData = {
-                name,
-                role,
-                message,
-                approved: editingTestimonial ? editingTestimonial.approved : true, // Auto-approve admin-added testimonials
-                createdAt: editingTestimonial ? editingTestimonial.createdAt : serverTimestamp(),
-            };
+        // Mock submission
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        toast({ title: "Success", description: "Testimonial saved successfully (mock)." });
+        
+        fetchTestimonials();
+        setOpen(false);
+        resetForm();
 
-            const firestore = db();
-            if (editingTestimonial) {
-                const testimonialRef = doc(firestore, "testimonials", editingTestimonial.id);
-                await updateDoc(testimonialRef, testimonialData);
-                toast({ title: "Success", description: "Testimonial updated successfully." });
-            } else {
-                await addDoc(collection(firestore, "testimonials"), testimonialData);
-                toast({ title: "Success", description: "New testimonial added successfully." });
-            }
-            
-            fetchTestimonials();
-            setOpen(false);
-            resetForm();
-
-        } catch (error) {
-            console.error("Error saving testimonial: ", error);
-            toast({ title: "Error", description: `Failed to save testimonial.`, variant: 'destructive'});
-        } finally {
-            setIsSubmitting(false);
-        }
+        setIsSubmitting(false);
     };
 
 

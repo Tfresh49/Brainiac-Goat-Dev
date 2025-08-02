@@ -14,8 +14,6 @@ import { Button } from '@/components/ui/button';
 import { adminNavItems } from '@/lib/data';
 import { Icon } from '@/components/icon';
 import { ArrowRight } from 'lucide-react';
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AdminDashboard() {
@@ -29,26 +27,15 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     const fetchStats = async () => {
-      try {
-        const firestore = db();
-        const projectsSnapshot = await getDocs(collection(firestore, 'projects'));
-        const blogPostsSnapshot = await getDocs(collection(firestore, 'blogPosts'));
-        const tracksSnapshot = await getDocs(collection(firestore, 'tracks'));
-        const inquiriesSnapshot = await getDocs(collection(firestore, 'inquiries'));
-        
-        const newInquiriesCount = inquiriesSnapshot.docs.filter(doc => doc.data().status === 'New').length;
-
+        setIsLoading(true);
+        // Mock data fetching
         setStats({
-          projects: projectsSnapshot.size,
-          blogPosts: blogPostsSnapshot.size,
-          musicTracks: tracksSnapshot.size,
-          newInquiries: newInquiriesCount,
+          projects: 0,
+          blogPosts: 0,
+          musicTracks: 0,
+          newInquiries: 0,
         });
-      } catch (error) {
-        console.error("Error fetching stats:", error);
-      } finally {
         setIsLoading(false);
-      }
     };
 
     fetchStats();

@@ -8,41 +8,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { User, Image as ImageIcon, Code, Music, Rss, Handshake, Mail } from 'lucide-react';
 import Image from 'next/image';
-import { doc, getDoc, setDoc, increment } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 
 export default function AboutPage() {
-  const [followers, setFollowers] = useState<number | null>(null);
+  const [followers, setFollowers] = useState<number | null>(1200000);
   const [isFollowing, setIsFollowing] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
-
-  // Fetch initial follower count
-  useEffect(() => {
-    const fetchFollowerCount = async () => {
-      try {
-        const firestore = db();
-        const followerDocRef = doc(firestore, 'siteStats', 'followers');
-        const docSnap = await getDoc(followerDocRef);
-        if (docSnap.exists()) {
-          setFollowers(docSnap.data().count);
-        } else {
-          // If the document doesn't exist, initialize it
-          await setDoc(followerDocRef, { count: 1200000 }); // Initial mock count
-          setFollowers(1200000);
-        }
-      } catch (error) {
-        console.error("Error fetching follower count:", error);
-        toast({ title: "Error", description: "Could not fetch follower data.", variant: 'destructive'});
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchFollowerCount();
-  }, [toast]);
 
   // Check local storage for follow status
   useEffect(() => {
@@ -54,28 +27,24 @@ export default function AboutPage() {
 
   const handleFollowToggle = async () => {
     if (isLoading) return;
+    setIsLoading(true);
 
-    try {
-      const firestore = db();
-      const followerDocRef = doc(firestore, 'siteStats', 'followers');
-      if (isFollowing) {
-        // Unfollow logic - we don't decrement the count as per your request
+    // Mock toggle
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    if (isFollowing) {
         localStorage.setItem('isFollowingTfresh', 'false');
         setIsFollowing(false);
+        // We don't decrement the count
         toast({ title: "Unfollowed", description: "You are no longer following Tfresh." });
-      } else {
-        // Follow logic
-        await setDoc(followerDocRef, { count: increment(1) }, { merge: true });
+    } else {
         localStorage.setItem('isFollowingTfresh', 'true');
         setIsFollowing(true);
         // Optimistically update the local state
         setFollowers(prev => (prev ? prev + 1 : 1));
         toast({ title: "Followed!", description: "Thanks for following Tfresh!" });
-      }
-    } catch (error) {
-       console.error("Error updating follower count:", error);
-       toast({ title: "Error", description: "An error occurred. Please try again.", variant: 'destructive'});
     }
+    setIsLoading(false);
   };
 
 

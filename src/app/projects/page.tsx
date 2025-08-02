@@ -1,25 +1,9 @@
 
 import { ProjectCard } from '@/components/project-card';
-import { collection, getDocs } from 'firebase/firestore';
-import { getAdminDb } from '@/lib/firebase-admin';
 import type { Project } from '@/types';
 
 async function getProjects(): Promise<Project[]> {
-    const db = getAdminDb();
-    if (!db) {
-        return [];
-    }
-    try {
-        const projectsCol = collection(db, 'projects');
-        const projectSnapshot = await getDocs(projectsCol);
-        return projectSnapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data(),
-        } as Project));
-    } catch (error) {
-        console.error("Could not fetch projects:", error);
-        return [];
-    }
+    return [];
 }
 
 

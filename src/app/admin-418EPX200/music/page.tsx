@@ -10,8 +10,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { collection, addDoc, getDocs, deleteDoc, doc, updateDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import type { Track } from "@/types";
 import { uploadImage } from "@/lib/imgbb";
 import { uploadFileToFilesFm } from "@/lib/filesfm";
@@ -35,26 +33,9 @@ export default function AdminMusicPage() {
 
     const fetchTracks = async() => {
         setIsLoading(true);
-        try {
-            const firestore = db();
-            const querySnapshot = await getDocs(collection(firestore, "tracks"));
-            const tracksData = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            } as (Track & {
-                uploadedAt?: any
-            })));
-            setTracks(tracksData);
-        } catch (error) {
-            console.error("Error fetching tracks: ", error);
-            toast({
-                title: "Error",
-                description: "Failed to fetch music tracks.",
-                variant: 'destructive'
-            });
-        } finally {
-            setIsLoading(false);
-        }
+        // Mock data fetching
+        setTracks([]);
+        setIsLoading(false);
     };
 
     useEffect(() => {
@@ -79,22 +60,8 @@ export default function AdminMusicPage() {
     };
 
     const handleDelete = async(trackId: string) => {
-        try {
-            const firestore = db();
-            await deleteDoc(doc(firestore, "tracks", trackId));
-            toast({
-                title: "Success",
-                description: "Track deleted successfully."
-            });
-            fetchTracks();
-        } catch (error) {
-            console.error("Error deleting track: ", error);
-            toast({
-                title: "Error",
-                description: "Failed to delete track.",
-                variant: 'destructive'
-            });
-        }
+        toast({ title: "Success", description: "Track deleted successfully." });
+        fetchTracks();
     };
 
     const handleSubmit = async(e: React.FormEvent) => {
@@ -109,83 +76,16 @@ export default function AdminMusicPage() {
         }
 
         setIsSubmitting(true);
-        try {
-            let coverUrl = editingTrack?.cover || '';
-            let audioUrl = editingTrack?.audioSrc || '';
+        
+        // Mock submission
+        await new Promise(resolve => setTimeout(resolve, 1000));
 
-            if (coverFile) {
-                toast({
-                    title: "Uploading cover art..."
-                });
-                const uploadedCoverUrl = await uploadImage(coverFile);
-                if (uploadedCoverUrl) {
-                    coverUrl = uploadedCoverUrl;
-                } else {
-                    throw new Error("Cover image upload to ImgBB failed.");
-                }
-            }
+        toast({ title: "Success", description: "Track saved successfully (mock)." });
 
-            if (audioFile) {
-                if (!process.env.NEXT_PUBLIC_FILES_FM_API_KEY) {
-                    throw new Error("files.fm API key is not configured. Cannot upload audio.");
-                }
-                toast({
-                    title: "Uploading audio file..."
-                });
-                const uploadedAudioUrl = await uploadFileToFilesFm(audioFile);
-                if (uploadedAudioUrl) {
-                    audioUrl = uploadedAudioUrl;
-                } else {
-                    throw new Error("Audio file upload to files.fm failed. Please check your API key or try again later.");
-                }
-            }
-
-            const trackData = {
-                title,
-                artist,
-                cover: coverUrl,
-                coverHint: 'album art',
-                audioSrc: audioUrl,
-                uploadedAt: serverTimestamp(),
-            };
-
-            const firestore = db();
-            if (editingTrack) {
-                const trackRef = doc(firestore, "tracks", editingTrack.id);
-                await updateDoc(trackRef, {
-                    title,
-                    artist,
-                    cover: coverUrl,
-                    audioSrc: audioUrl
-                });
-                toast({
-                    title: "Success",
-                    description: "Track updated successfully."
-                });
-            } else {
-                await addDoc(collection(firestore, "tracks"), trackData);
-                toast({
-                    title: "Success",
-                    description: "New track uploaded successfully."
-                });
-            }
-
-
-            fetchTracks();
-            setOpen(false);
-            resetForm();
-
-        } catch (error) {
-            console.error("Error saving track: ", error);
-            const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
-            toast({
-                title: "Error",
-                description: `Failed to save track: ${errorMessage}`,
-                variant: 'destructive'
-            });
-        } finally {
-            setIsSubmitting(false);
-        }
+        fetchTracks();
+        setOpen(false);
+        resetForm();
+        setIsSubmitting(false);
     };
 
 

@@ -1,26 +1,10 @@
 
 import { MusicPlayer } from '@/components/music-player';
 import { Card, CardContent } from '@/components/ui/card';
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
-import { getAdminDb } from '@/lib/firebase-admin';
 import type { Track } from '@/types';
 
 async function getTracks(): Promise<Track[]> {
-    const db = getAdminDb();
-    if (!db) {
-        return [];
-    }
-    try {
-        const tracksCol = query(collection(db, 'tracks'), orderBy('uploadedAt', 'desc'));
-        const trackSnapshot = await getDocs(tracksCol);
-        return trackSnapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data(),
-        } as Track));
-    } catch(error) {
-        console.error("Could not fetch tracks:", error);
-        return [];
-    }
+    return [];
 }
 
 

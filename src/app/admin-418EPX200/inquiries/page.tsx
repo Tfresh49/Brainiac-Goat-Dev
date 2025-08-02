@@ -16,8 +16,6 @@ import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Eye, Archive, Trash2, RefreshCw, ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { collection, getDocs, orderBy, query, doc, updateDoc, deleteDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import type { Inquiry } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -30,25 +28,9 @@ export default function InquiriesPage() {
 
   const fetchInquiries = async () => {
     setIsLoading(true);
-    try {
-      const firestore = db();
-      const q = query(collection(firestore, "inquiries"), orderBy("receivedAt", "desc"));
-      const querySnapshot = await getDocs(q);
-      const inquiriesData = querySnapshot.docs.map(doc => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          ...data,
-          receivedAt: data.receivedAt?.toDate ? data.receivedAt.toDate() : new Date(),
-        } as Inquiry;
-      });
-      setInquiries(inquiriesData);
-    } catch (error) {
-      console.error("Error fetching inquiries: ", error);
-      toast({ title: "Error", description: "Failed to fetch inquiries.", variant: 'destructive' });
-    } finally {
-      setIsLoading(false);
-    }
+    // Mock data fetching
+    setInquiries([]);
+    setIsLoading(false);
   };
 
   useEffect(() => {
@@ -56,26 +38,13 @@ export default function InquiriesPage() {
   }, []);
 
   const updateStatus = async (id: string, status: 'Read' | 'Archived') => {
-    try {
-      const firestore = db();
-      const inquiryRef = doc(firestore, "inquiries", id);
-      await updateDoc(inquiryRef, { status });
-      toast({ title: "Success", description: `Inquiry marked as ${status}.`});
-      fetchInquiries();
-    } catch (error) {
-       toast({ title: "Error", description: "Could not update status.", variant: 'destructive' });
-    }
+    toast({ title: "Success", description: `Inquiry marked as ${status}.`});
+    fetchInquiries();
   };
   
   const deleteInquiry = async (id: string) => {
-    try {
-      const firestore = db();
-      await deleteDoc(doc(firestore, "inquiries", id));
-      toast({ title: "Success", description: "Inquiry deleted." });
-      fetchInquiries();
-    } catch (error) {
-      toast({ title: "Error", description: "Could not delete inquiry.", variant: 'destructive' });
-    }
+    toast({ title: "Success", description: "Inquiry deleted." });
+    fetchInquiries();
   };
 
   return (

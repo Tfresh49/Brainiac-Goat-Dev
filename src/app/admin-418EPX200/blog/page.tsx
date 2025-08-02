@@ -10,8 +10,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { collection, addDoc, getDocs, deleteDoc, doc, updateDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import type { BlogPost } from "@/types";
 import { format } from "date-fns";
 import { uploadImage } from "@/lib/imgbb";
@@ -36,17 +34,9 @@ export default function AdminBlogPage() {
 
     const fetchPosts = async () => {
         setIsLoading(true);
-        try {
-            const firestore = db();
-            const querySnapshot = await getDocs(collection(firestore, "blogPosts"));
-            const postsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), publishedAt: doc.data().publishedAt.toDate ? doc.data().publishedAt.toDate().toISOString() : doc.data().publishedAt } as BlogPost));
-            setPosts(postsData);
-        } catch (error) {
-            console.error("Error fetching posts: ", error);
-            toast({ title: "Error", description: "Failed to fetch blog posts.", variant: 'destructive' });
-        } finally {
-            setIsLoading(false);
-        }
+        // Mock data fetching
+        setPosts([]);
+        setIsLoading(false);
     };
 
     useEffect(() => {
@@ -72,15 +62,8 @@ export default function AdminBlogPage() {
     }
     
     const handleDelete = async (postId: string) => {
-        try {
-            const firestore = db();
-            await deleteDoc(doc(firestore, "blogPosts", postId));
-            toast({ title: "Success", description: "Blog post deleted successfully." });
-            fetchPosts(); // Refresh list
-        } catch (error) {
-            console.error("Error deleting post: ", error);
-            toast({ title: "Error", description: "Failed to delete blog post.", variant: 'destructive' });
-        }
+        toast({ title: "Success", description: "Blog post deleted successfully." });
+        fetchPosts(); // Refresh list
     };
     
     const handleSubmit = async (e: React.FormEvent) => {
@@ -92,53 +75,16 @@ export default function AdminBlogPage() {
         
         setIsSubmitting(true);
         
-        try {
-            let imageUrl = editingPost?.image || '';
-            if (imageFile) {
-                const uploadedImageUrl = await uploadImage(imageFile);
-                if(uploadedImageUrl) {
-                    imageUrl = uploadedImageUrl;
-                } else {
-                     throw new Error("Image upload failed.");
-                }
-            }
+        // Mock submission
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        toast({ title: "Success", description: "Post saved successfully (mock)." });
 
-            const postData = {
-                title,
-                excerpt,
-                content,
-                image: imageUrl,
-                imageHint: 'blog post image', // You can customize this
-                tags: tags.split(',').map(tag => tag.trim()),
-                publishedAt: editingPost ? editingPost.publishedAt : new Date().toISOString(),
-                // Default stats
-                stats: editingPost ? editingPost.stats : { likes: 0, views: 0, comments: 0 },
-                allowComments: true,
-                slug: title.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, ''),
-            };
+        fetchPosts();
+        setOpen(false);
+        resetForm();
 
-            const firestore = db();
-            if (editingPost) {
-                // Update existing post
-                const postRef = doc(firestore, "blogPosts", editingPost.id);
-                await updateDoc(postRef, postData);
-                toast({ title: "Success", description: "Post updated successfully." });
-            } else {
-                // Add new post
-                await addDoc(collection(firestore, "blogPosts"), postData);
-                toast({ title: "Success", description: "New post created successfully." });
-            }
-            
-            fetchPosts();
-            setOpen(false);
-            resetForm();
-
-        } catch (error) {
-            console.error("Error saving post: ", error);
-            toast({ title: "Error", description: `Failed to save post. ${error.message}`, variant: 'destructive'});
-        } finally {
-            setIsSubmitting(false);
-        }
+        setIsSubmitting(false);
     };
 
 

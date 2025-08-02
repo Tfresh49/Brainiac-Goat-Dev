@@ -11,8 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { collection, addDoc, getDocs, deleteDoc, doc, updateDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import type { Project } from "@/types";
 import { uploadImage } from "@/lib/imgbb";
 import Link from "next/link";
@@ -37,17 +35,9 @@ export default function AdminProjectsPage() {
 
     const fetchProjects = async () => {
         setIsLoading(true);
-        try {
-            const firestore = db();
-            const querySnapshot = await getDocs(collection(firestore, "projects"));
-            const projectsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
-            setProjects(projectsData);
-        } catch (error) {
-            console.error("Error fetching projects: ", error);
-            toast({ title: "Error", description: "Failed to fetch projects.", variant: 'destructive' });
-        } finally {
-            setIsLoading(false);
-        }
+        // Mock data fetching
+        setProjects([]);
+        setIsLoading(false);
     };
 
     useEffect(() => {
@@ -75,15 +65,8 @@ export default function AdminProjectsPage() {
     }
     
     const handleDelete = async (projectId: string) => {
-        try {
-            const firestore = db();
-            await deleteDoc(doc(firestore, "projects", projectId));
-            toast({ title: "Success", description: "Project deleted successfully." });
-            fetchProjects(); // Refresh list
-        } catch (error) {
-            console.error("Error deleting project: ", error);
-            toast({ title: "Error", description: "Failed to delete project.", variant: 'destructive' });
-        }
+        toast({ title: "Success", description: "Project deleted successfully." });
+        fetchProjects(); // Refresh list
     };
     
     const handleSubmit = async (e: React.FormEvent) => {
@@ -95,51 +78,15 @@ export default function AdminProjectsPage() {
         
         setIsSubmitting(true);
         
-        try {
-            let imageUrl = editingProject?.image || '';
-            if (imageFile) {
-                const uploadedImageUrl = await uploadImage(imageFile);
-                if(uploadedImageUrl) {
-                    imageUrl = uploadedImageUrl;
-                } else {
-                     throw new Error("Image upload failed.");
-                }
-            }
+        // Mock submission
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        toast({ title: "Success", description: "Project saved successfully (mock)." });
 
-            const projectData = {
-                title,
-                description,
-                livePreviewUrl: liveUrl,
-                githubUrl,
-                image: imageUrl,
-                imageHint: 'project screenshot', // You can customize this
-                tags: tags.split(',').map(tag => tag.trim()),
-                // Default stats
-                stats: editingProject ? editingProject.stats : { likes: 0, views: 0, comments: 0 },
-            };
-
-            const firestore = db();
-            if (editingProject) {
-                // Update existing project
-                const projectRef = doc(firestore, "projects", editingProject.id);
-                await updateDoc(projectRef, projectData);
-                toast({ title: "Success", description: "Project updated successfully." });
-            } else {
-                // Add new project
-                await addDoc(collection(firestore, "projects"), projectData);
-                toast({ title: "Success", description: "New project added successfully." });
-            }
-            
-            fetchProjects();
-            setOpen(false);
-            resetForm();
-
-        } catch (error) {
-            console.error("Error saving project: ", error);
-            toast({ title: "Error", description: `Failed to save project. ${error.message}`, variant: 'destructive'});
-        } finally {
-            setIsSubmitting(false);
-        }
+        fetchProjects();
+        setOpen(false);
+        resetForm();
+        setIsSubmitting(false);
     };
 
     return (

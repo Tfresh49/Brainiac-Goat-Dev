@@ -7,62 +7,18 @@ import { ArrowRight, MessageSquare, Music } from 'lucide-react';
 import { ProjectCard } from '@/components/project-card';
 import { BlogCard } from '@/components/blog-card';
 import { MusicPlayer } from '@/components/music-player';
-import { collection, getDocs, orderBy, query, limit, where } from 'firebase/firestore';
-import { getAdminDb } from '@/lib/firebase-admin';
 import type { Project, Track, BlogPost, Testimonial } from '@/types';
 import { TestimonialFormDialog } from '@/components/testimonial-form-dialog';
 import { TestimonialCard } from '@/components/testimonial-card';
 
 
 async function getLatestData() {
-    const db = getAdminDb();
-    if (!db) {
-        return { latestProjects: [], latestPosts: [], latestTrack: null, latestTestimonials: [] };
-    }
-    
-    try {
-        const projectsQuery = query(collection(db, 'projects'), limit(4));
-        const blogPostsQuery = query(collection(db, 'blogPosts'), orderBy('publishedAt', 'desc'), limit(2));
-        const tracksQuery = query(collection(db, 'tracks'), orderBy('uploadedAt', 'desc'), limit(1));
-        const testimonialsQuery = query(collection(db, 'testimonials'), where('approved', '==', true), limit(3));
+    const latestProjects: Project[] = [];
+    const latestPosts: BlogPost[] = [];
+    const latestTrack: Track | null = null;
+    const latestTestimonials: Testimonial[] = [];
 
-
-        const [projectsSnapshot, blogPostsSnapshot, tracksSnapshot, testimonialsSnapshot] = await Promise.all([
-            getDocs(projectsQuery),
-            getDocs(blogPostsQuery),
-            getDocs(tracksQuery),
-            getDocs(testimonialsQuery),
-        ]);
-
-        const latestProjects = projectsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
-        
-        const latestPosts = blogPostsSnapshot.docs.map(doc => {
-            const data = doc.data();
-            const publishedAt = data.publishedAt?.toDate ? data.publishedAt.toDate().toISOString() : data.publishedAt;
-            return {
-                id: doc.id,
-                ...data,
-                publishedAt,
-            } as BlogPost;
-        });
-
-        const latestTrack = tracksSnapshot.empty ? null : { id: tracksSnapshot.docs[0].id, ...tracksSnapshot.docs[0].data() } as Track;
-
-        const latestTestimonials = testimonialsSnapshot.docs.map(doc => {
-            const data = doc.data();
-            const createdAt = data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString();
-            return {
-                 id: doc.id,
-                 ...data,
-                 createdAt,
-            } as Testimonial;
-        });
-
-        return { latestProjects, latestPosts, latestTrack, latestTestimonials };
-    } catch(error) {
-        console.error("Could not fetch latest data:", error);
-        return { latestProjects: [], latestPosts: [], latestTrack: null, latestTestimonials: [] };
-    }
+    return { latestProjects, latestPosts, latestTrack, latestTestimonials };
 }
 
 

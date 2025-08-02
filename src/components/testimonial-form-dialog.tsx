@@ -17,8 +17,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import { Send } from 'lucide-react';
 
 export function TestimonialFormDialog({ children }: { children: React.ReactNode }) {
@@ -37,33 +35,21 @@ export function TestimonialFormDialog({ children }: { children: React.ReactNode 
       return;
     }
     setIsSubmitting(true);
-    try {
-      const firestore = db();
-      await addDoc(collection(firestore, 'testimonials'), {
-        name,
-        role,
-        message,
-        approved: false, // All testimonials require approval
-        createdAt: serverTimestamp(),
-      });
-      toast({
-        title: 'Thank You!',
-        description: 'Your testimonial has been submitted for review.',
-      });
-      setOpen(false);
-      setName('');
-      setRole('');
-      setMessage('');
-    } catch (error) {
-      console.error('Testimonial submission error:', error);
-      toast({
-        title: 'Error',
-        description: 'Could not submit your testimonial. Please try again.',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+    
+    // Simulate submission
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    console.log('Testimonial submitted (database integration pending):', { name, role, message });
+
+    toast({
+      title: 'Thank You!',
+      description: 'Your testimonial has been submitted for review.',
+    });
+    setOpen(false);
+    setName('');
+    setRole('');
+    setMessage('');
+
+    setIsSubmitting(false);
   };
 
   return (

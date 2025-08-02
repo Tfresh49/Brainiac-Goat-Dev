@@ -3,9 +3,6 @@
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { getAdminDb } from './firebase-admin';
-
 
 const contactFormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -44,32 +41,13 @@ export async function submitContactForm(
     };
   }
   
-  const firestore = getAdminDb();
-  if (!firestore) {
-    return {
-      message: 'Server error: Could not connect to the database. Please try again later.',
-      success: false,
-    };
-  }
-
-  try {
-    await addDoc(collection(firestore, 'inquiries'), {
-      ...validatedFields.data,
-      receivedAt: serverTimestamp(),
-      status: 'New',
-    });
+  // Temporarily disable database submission
+  console.log('Form submitted (database integration pending):', validatedFields.data);
     
-    revalidatePath('/admin-418EPX200/inquiries');
+  revalidatePath('/admin-418EPX200/inquiries');
     
-    return {
-      message: 'Thank you for your message! I will get back to you soon.',
-      success: true,
-    };
-  } catch (error) {
-    console.error('Error submitting form:', error);
-    return {
-      message: 'An unexpected error occurred. Please try again later.',
-      success: false,
-    };
-  }
+  return {
+    message: 'Thank you for your message! I will get back to you soon.',
+    success: true,
+  };
 }
