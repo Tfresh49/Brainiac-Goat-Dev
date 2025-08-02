@@ -19,7 +19,7 @@ export default function AboutPage() {
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
-  const followerDocRef = doc(db, 'siteStats', 'followers');
+  const followerDocRef = doc(db(), 'siteStats', 'followers');
 
   // Fetch initial follower count
   useEffect(() => {

@@ -1,3 +1,4 @@
+
 'use server';
 
 import { z } from 'zod';
@@ -44,7 +45,8 @@ export async function submitContactForm(
   }
 
   try {
-    await addDoc(collection(db, 'inquiries'), {
+    const firestore = db();
+    await addDoc(collection(firestore, 'inquiries'), {
       ...validatedFields.data,
       receivedAt: serverTimestamp(),
       status: 'New',

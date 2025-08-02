@@ -10,7 +10,7 @@ import type { BlogPost } from '@/types';
 
 // This function is required by Next.js to determine which dynamic routes to pre-render.
 export async function generateStaticParams() {
-  const postsCol = collection(db, 'blogPosts');
+  const postsCol = collection(db(), 'blogPosts');
   const postSnapshot = await getDocs(postsCol);
   const posts = postSnapshot.docs.map(doc => doc.data());
   return posts.map((post) => ({
@@ -19,7 +19,7 @@ export async function generateStaticParams() {
 }
 
 async function getPost(slug: string): Promise<BlogPost | null> {
-    const q = query(collection(db, "blogPosts"), where("slug", "==", slug), limit(1));
+    const q = query(collection(db(), "blogPosts"), where("slug", "==", slug), limit(1));
     const querySnapshot = await getDocs(q);
 
     if (querySnapshot.empty) {

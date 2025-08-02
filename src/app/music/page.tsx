@@ -6,7 +6,7 @@ import { db } from '@/lib/firebase';
 import type { Track } from '@/types';
 
 async function getTracks(): Promise<Track[]> {
-    const tracksCol = query(collection(db, 'tracks'), orderBy('uploadedAt', 'desc'));
+    const tracksCol = query(collection(db(), 'tracks'), orderBy('uploadedAt', 'desc'));
     const trackSnapshot = await getDocs(tracksCol);
     return trackSnapshot.docs.map(doc => ({
         id: doc.id,

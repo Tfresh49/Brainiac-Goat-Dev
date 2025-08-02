@@ -30,7 +30,7 @@ export default function InquiriesPage() {
   const fetchInquiries = async () => {
     setIsLoading(true);
     try {
-      const q = query(collection(db, "inquiries"), orderBy("receivedAt", "desc"));
+      const q = query(collection(db(), "inquiries"), orderBy("receivedAt", "desc"));
       const querySnapshot = await getDocs(q);
       const inquiriesData = querySnapshot.docs.map(doc => {
         const data = doc.data();
@@ -55,7 +55,7 @@ export default function InquiriesPage() {
 
   const updateStatus = async (id: string, status: 'Read' | 'Archived') => {
     try {
-      const inquiryRef = doc(db, "inquiries", id);
+      const inquiryRef = doc(db(), "inquiries", id);
       await updateDoc(inquiryRef, { status });
       toast({ title: "Success", description: `Inquiry marked as ${status}.`});
       fetchInquiries();
@@ -67,7 +67,7 @@ export default function InquiriesPage() {
   const deleteInquiry = async (id: string) => {
     if (!confirm("Are you sure you want to permanently delete this inquiry?")) return;
     try {
-      await deleteDoc(doc(db, "inquiries", id));
+      await deleteDoc(doc(db(), "inquiries", id));
       toast({ title: "Success", description: "Inquiry deleted." });
       fetchInquiries();
     } catch (error) {

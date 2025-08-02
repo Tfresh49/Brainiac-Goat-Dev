@@ -16,10 +16,11 @@ import { TestimonialCard } from '@/components/testimonial-card';
 
 
 async function getLatestData() {
-    const projectsQuery = query(collection(db, 'projects'), limit(4));
-    const blogPostsQuery = query(collection(db, 'blogPosts'), orderBy('publishedAt', 'desc'), limit(2));
-    const tracksQuery = query(collection(db, 'tracks'), orderBy('uploadedAt', 'desc'), limit(1));
-    const testimonialsQuery = query(collection(db, 'testimonials'), where('approved', '==', true), limit(3));
+    const firestore = db();
+    const projectsQuery = query(collection(firestore, 'projects'), limit(4));
+    const blogPostsQuery = query(collection(firestore, 'blogPosts'), orderBy('publishedAt', 'desc'), limit(2));
+    const tracksQuery = query(collection(firestore, 'tracks'), orderBy('uploadedAt', 'desc'), limit(1));
+    const testimonialsQuery = query(collection(firestore, 'testimonials'), where('approved', '==', true), limit(3));
 
 
     const [projectsSnapshot, blogPostsSnapshot, tracksSnapshot, testimonialsSnapshot] = await Promise.all([

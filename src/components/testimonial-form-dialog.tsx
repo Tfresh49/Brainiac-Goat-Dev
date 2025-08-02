@@ -38,7 +38,7 @@ export function TestimonialFormDialog({ children }: { children: React.ReactNode 
     }
     setIsSubmitting(true);
     try {
-      await addDoc(collection(db, 'testimonials'), {
+      await addDoc(collection(db(), 'testimonials'), {
         name,
         role,
         message,

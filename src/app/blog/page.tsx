@@ -5,7 +5,7 @@ import { db } from '@/lib/firebase';
 import type { BlogPost } from '@/types';
 
 async function getBlogPosts(): Promise<BlogPost[]> {
-    const postsCol = query(collection(db, 'blogPosts'), orderBy('publishedAt', 'desc'));
+    const postsCol = query(collection(db(), 'blogPosts'), orderBy('publishedAt', 'desc'));
     const postSnapshot = await getDocs(postsCol);
     return postSnapshot.docs.map(doc => {
         const data = doc.data();

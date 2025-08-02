@@ -36,7 +36,7 @@ export default function AdminBlogPage() {
     const fetchPosts = async () => {
         setIsLoading(true);
         try {
-            const querySnapshot = await getDocs(collection(db, "blogPosts"));
+            const querySnapshot = await getDocs(collection(db(), "blogPosts"));
             const postsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as BlogPost));
             setPosts(postsData);
         } catch (error) {
@@ -72,7 +72,7 @@ export default function AdminBlogPage() {
     const handleDelete = async (postId: string) => {
         if (!confirm("Are you sure you want to delete this post?")) return;
         try {
-            await deleteDoc(doc(db, "blogPosts", postId));
+            await deleteDoc(doc(db(), "blogPosts", postId));
             toast({ title: "Success", description: "Blog post deleted successfully." });
             fetchPosts(); // Refresh list
         } catch (error) {
@@ -117,12 +117,12 @@ export default function AdminBlogPage() {
 
             if (editingPost) {
                 // Update existing post
-                const postRef = doc(db, "blogPosts", editingPost.id);
+                const postRef = doc(db(), "blogPosts", editingPost.id);
                 await updateDoc(postRef, postData);
                 toast({ title: "Success", description: "Post updated successfully." });
             } else {
                 // Add new post
-                await addDoc(collection(db, "blogPosts"), postData);
+                await addDoc(collection(db(), "blogPosts"), postData);
                 toast({ title: "Success", description: "New post created successfully." });
             }
             

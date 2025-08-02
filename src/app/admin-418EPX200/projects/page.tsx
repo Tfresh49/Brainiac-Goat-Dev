@@ -37,7 +37,7 @@ export default function AdminProjectsPage() {
     const fetchProjects = async () => {
         setIsLoading(true);
         try {
-            const querySnapshot = await getDocs(collection(db, "projects"));
+            const querySnapshot = await getDocs(collection(db(), "projects"));
             const projectsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
             setProjects(projectsData);
         } catch (error) {
@@ -75,7 +75,7 @@ export default function AdminProjectsPage() {
     const handleDelete = async (projectId: string) => {
         if (!confirm("Are you sure you want to delete this project?")) return;
         try {
-            await deleteDoc(doc(db, "projects", projectId));
+            await deleteDoc(doc(db(), "projects", projectId));
             toast({ title: "Success", description: "Project deleted successfully." });
             fetchProjects(); // Refresh list
         } catch (error) {
@@ -118,12 +118,12 @@ export default function AdminProjectsPage() {
 
             if (editingProject) {
                 // Update existing project
-                const projectRef = doc(db, "projects", editingProject.id);
+                const projectRef = doc(db(), "projects", editingProject.id);
                 await updateDoc(projectRef, projectData);
                 toast({ title: "Success", description: "Project updated successfully." });
             } else {
                 // Add new project
-                await addDoc(collection(db, "projects"), projectData);
+                await addDoc(collection(db(), "projects"), projectData);
                 toast({ title: "Success", description: "New project added successfully." });
             }
             

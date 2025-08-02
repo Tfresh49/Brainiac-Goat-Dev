@@ -35,7 +35,7 @@ export default function AdminMusicPage() {
     const fetchTracks = async () => {
         setIsLoading(true);
         try {
-            const querySnapshot = await getDocs(collection(db, "tracks"));
+            const querySnapshot = await getDocs(collection(db(), "tracks"));
             const tracksData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as (Track & { uploadedAt?: any })));
             setTracks(tracksData);
         } catch (error) {
@@ -68,7 +68,7 @@ export default function AdminMusicPage() {
     const handleDelete = async (trackId: string) => {
         if (!confirm("Are you sure you want to delete this track? This action cannot be undone.")) return;
         try {
-            await deleteDoc(doc(db, "tracks", trackId));
+            await deleteDoc(doc(db(), "tracks", trackId));
             toast({ title: "Success", description: "Track deleted successfully." });
             fetchTracks();
         } catch (error) {
@@ -119,11 +119,11 @@ export default function AdminMusicPage() {
             };
             
             if (editingTrack) {
-                const trackRef = doc(db, "tracks", editingTrack.id);
+                const trackRef = doc(db(), "tracks", editingTrack.id);
                 await updateDoc(trackRef, { title, artist, cover: coverUrl, audioSrc: audioUrl });
                 toast({ title: "Success", description: "Track updated successfully." });
             } else {
-                await addDoc(collection(db, "tracks"), trackData);
+                await addDoc(collection(db(), "tracks"), trackData);
                 toast({ title: "Success", description: "New track uploaded successfully." });
             }
 
