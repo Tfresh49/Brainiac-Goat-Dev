@@ -2,11 +2,15 @@
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from './firebase';
+
 
 const contactFormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
   email: z.string().email({ message: 'Please enter a valid email address.' }),
   message: z.string().min(10, { message: 'Message must be at least 10 characters.' }),
+  category: z.string(),
 });
 
 export type FormState = {
@@ -16,6 +20,7 @@ export type FormState = {
     name?: string[];
     email?: string[];
     message?: string[];
+    category?: string[];
   };
 };
 
@@ -27,6 +32,7 @@ export async function submitContactForm(
     name: formData.get('name'),
     email: formData.get('email'),
     message: formData.get('message'),
+    category: formData.get('category'),
   });
 
   if (!validatedFields.success) {
@@ -38,14 +44,20 @@ export async function submitContactForm(
   }
 
   try {
-    // In a real application, you would save this to a database or send an email.
-    console.log('New inquiry received:', validatedFields.data);
-    revalidatePath('/admin/inquiries'); // To update admin page if we were persisting data
+    await addDoc(collection(db, 'inquiries'), {
+      ...validatedFields.data,
+      receivedAt: serverTimestamp(),
+      status: 'New',
+    });
+    
+    revalidatePath('/admin-418EPX200/inquiries');
+    
     return {
       message: 'Thank you for your message! I will get back to you soon.',
       success: true,
     };
   } catch (error) {
+    console.error('Error submitting form:', error);
     return {
       message: 'An unexpected error occurred. Please try again later.',
       success: false,

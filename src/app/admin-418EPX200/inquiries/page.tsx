@@ -1,3 +1,6 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import {
   Table,
   TableBody,
@@ -7,19 +10,80 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { inquiries } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
-import { Eye, Archive, Trash2 } from 'lucide-react';
+import { Eye, Archive, Trash2, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { collection, getDocs, orderBy, query, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { Inquiry } from '@/types';
+import { useToast } from '@/hooks/use-toast';
 
 export default function InquiriesPage() {
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
+
+  const fetchInquiries = async () => {
+    setIsLoading(true);
+    try {
+      const q = query(collection(db, "inquiries"), orderBy("receivedAt", "desc"));
+      const querySnapshot = await getDocs(q);
+      const inquiriesData = querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          receivedAt: data.receivedAt?.toDate ? data.receivedAt.toDate() : new Date(),
+        } as Inquiry;
+      });
+      setInquiries(inquiriesData);
+    } catch (error) {
+      console.error("Error fetching inquiries: ", error);
+      toast({ title: "Error", description: "Failed to fetch inquiries.", variant: 'destructive' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchInquiries();
+  }, []);
+
+  const updateStatus = async (id: string, status: 'Read' | 'Archived') => {
+    try {
+      const inquiryRef = doc(db, "inquiries", id);
+      await updateDoc(inquiryRef, { status });
+      toast({ title: "Success", description: `Inquiry marked as ${status}.`});
+      fetchInquiries();
+    } catch (error) {
+       toast({ title: "Error", description: "Could not update status.", variant: 'destructive' });
+    }
+  };
+  
+  const deleteInquiry = async (id: string) => {
+    if (!confirm("Are you sure you want to permanently delete this inquiry?")) return;
+    try {
+      await deleteDoc(doc(db, "inquiries", id));
+      toast({ title: "Success", description: "Inquiry deleted." });
+      fetchInquiries();
+    } catch (error) {
+      toast({ title: "Error", description: "Could not delete inquiry.", variant: 'destructive' });
+    }
+  };
+
   return (
     <Card>
-       <CardHeader>
-        <CardTitle>Contact Inquiries</CardTitle>
-        <CardDescription>A list of messages received from the contact form.</CardDescription>
+       <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+            <CardTitle>Contact Inquiries</CardTitle>
+            <CardDescription>A list of messages received from the contact form.</CardDescription>
+        </div>
+        <Button onClick={fetchInquiries} disabled={isLoading} variant="outline" size="sm">
+            <RefreshCw className={cn("mr-2 h-4 w-4", isLoading && "animate-spin")} />
+            Refresh
+        </Button>
       </CardHeader>
       <CardContent>
         <div className="rounded-lg border">
@@ -28,13 +92,20 @@ export default function InquiriesPage() {
               <TableRow>
                 <TableHead className="w-[100px]">Status</TableHead>
                 <TableHead>From</TableHead>
-                <TableHead>Message</TableHead>
-                <TableHead>Received</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead className="hidden md:table-cell">Message</TableHead>
+                <TableHead className="hidden md:table-cell">Received</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {inquiries.length > 0 ? (
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-24 text-center">
+                    Loading inquiries...
+                  </TableCell>
+                </TableRow>
+              ) : inquiries.length > 0 ? (
                 inquiries.map((inquiry) => (
                   <TableRow key={inquiry.id}>
                     <TableCell>
@@ -60,21 +131,28 @@ export default function InquiriesPage() {
                         {inquiry.email}
                       </div>
                     </TableCell>
-                    <TableCell className="max-w-sm truncate">
+                    <TableCell>
+                        <Badge variant="outline">{inquiry.category}</Badge>
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell max-w-sm truncate">
                       {inquiry.message}
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell className="hidden md:table-cell text-muted-foreground">
                       {format(inquiry.receivedAt, 'PPp')}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="icon">
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon">
-                        <Archive className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="text-destructive">
-                        <Trash2 className="h-4 w-4" />
+                      {inquiry.status === 'New' && (
+                        <Button variant="ghost" size="icon" onClick={() => updateStatus(inquiry.id, 'Read')}>
+                            <Eye className="h-4 w-4" title="Mark as Read" />
+                        </Button>
+                      )}
+                      {inquiry.status !== 'Archived' && (
+                         <Button variant="ghost" size="icon" onClick={() => updateStatus(inquiry.id, 'Archived')}>
+                            <Archive className="h-4 w-4" title="Archive" />
+                        </Button>
+                      )}
+                      <Button variant="ghost" size="icon" className="text-destructive" onClick={() => deleteInquiry(inquiry.id)}>
+                        <Trash2 className="h-4 w-4" title="Delete" />
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -82,7 +160,7 @@ export default function InquiriesPage() {
               ) : (
                 <TableRow>
                   <TableCell
-                    colSpan={5}
+                    colSpan={6}
                     className="h-24 text-center text-muted-foreground"
                   >
                     No inquiries found.

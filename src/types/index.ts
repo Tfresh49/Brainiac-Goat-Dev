@@ -1,4 +1,3 @@
-
 import type { icons } from 'lucide-react';
 
 export type NavItem = {
@@ -62,9 +61,12 @@ export type Inquiry = {
     name: string;
     email: string;
     message: string;
-    receivedAt: Date;
+    receivedAt: {
+      seconds: number;
+      nanoseconds: number;
+    } | any;
     status: 'New' | 'Read' | 'Archived';
-    category: 'Feedback' | 'Fanmail' | 'Hire' | 'Collab';
+    category: string;
 };
 
 export type AdminNavItem = {

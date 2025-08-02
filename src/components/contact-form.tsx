@@ -3,13 +3,15 @@
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { submitContactForm, type FormState } from '@/lib/actions';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Send } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
 
 const initialState: FormState = {
   message: '',
@@ -30,6 +32,7 @@ function SubmitButton() {
 export function ContactForm() {
   const [state, formAction] = useActionState(submitContactForm, initialState);
   const { toast } = useToast();
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (state.message) {
@@ -38,6 +41,7 @@ export function ContactForm() {
           title: 'Message Sent!',
           description: state.message,
         });
+        formRef.current?.reset();
       } else if (!state.success && !state.errors) {
         toast({
           title: 'Error',
@@ -49,7 +53,7 @@ export function ContactForm() {
   }, [state, toast]);
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form ref={formRef} action={formAction} className="space-y-6">
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-2">
           <Label htmlFor="name">Name</Label>
@@ -72,6 +76,23 @@ export function ContactForm() {
           )}
         </div>
       </div>
+       <div className="space-y-2">
+          <Label htmlFor="category">Inquiry Category</Label>
+            <Select name="category" defaultValue="Hire" required>
+                <SelectTrigger id="category" className="w-full">
+                    <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="Hire">Hire Me</SelectItem>
+                    <SelectItem value="Collab">Collaboration</SelectItem>
+                    <SelectItem value="Fanmail">Fan Mail</SelectItem>
+                    <SelectItem value="Feedback">Feedback</SelectItem>
+                </SelectContent>
+            </Select>
+            {state.errors?.category && (
+                <p className="text-sm text-destructive">{state.errors.category[0]}</p>
+            )}
+       </div>
       <div className="space-y-2">
         <Label htmlFor="message">Message</Label>
         <Textarea
