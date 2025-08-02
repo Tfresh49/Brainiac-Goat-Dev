@@ -16,6 +16,11 @@ import { TestimonialCard } from '@/components/testimonial-card';
 
 
 async function getLatestData() {
+    // If the admin SDK isn't configured, return empty arrays to avoid crashing the build.
+    if (!db) {
+        return { latestProjects: [], latestPosts: [], latestTrack: null, latestTestimonials: [] };
+    }
+    
     try {
         const projectsQuery = query(collection(db, 'projects'), limit(4));
         const blogPostsQuery = query(collection(db, 'blogPosts'), orderBy('publishedAt', 'desc'), limit(2));

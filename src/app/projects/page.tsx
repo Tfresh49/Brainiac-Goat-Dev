@@ -6,6 +6,10 @@ import db from '@/lib/firebase-admin';
 import type { Project } from '@/types';
 
 async function getProjects(): Promise<Project[]> {
+    // If the admin SDK isn't configured, return an empty array to avoid crashing.
+    if (!db) {
+        return [];
+    }
     try {
         const projectsCol = collection(db, 'projects');
         const projectSnapshot = await getDocs(projectsCol);

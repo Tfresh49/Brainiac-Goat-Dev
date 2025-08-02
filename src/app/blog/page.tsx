@@ -6,6 +6,10 @@ import db from '@/lib/firebase-admin';
 import type { BlogPost } from '@/types';
 
 async function getBlogPosts(): Promise<BlogPost[]> {
+    // If the admin SDK isn't configured, return an empty array to avoid crashing.
+    if (!db) {
+        return [];
+    }
     try {
         const postsCol = query(collection(db, 'blogPosts'), orderBy('publishedAt', 'desc'));
         const postSnapshot = await getDocs(postsCol);

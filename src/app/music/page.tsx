@@ -7,6 +7,10 @@ import db from '@/lib/firebase-admin';
 import type { Track } from '@/types';
 
 async function getTracks(): Promise<Track[]> {
+    // If the admin SDK isn't configured, return an empty array to avoid crashing.
+    if (!db) {
+        return [];
+    }
     try {
         const tracksCol = query(collection(db, 'tracks'), orderBy('uploadedAt', 'desc'));
         const trackSnapshot = await getDocs(tracksCol);

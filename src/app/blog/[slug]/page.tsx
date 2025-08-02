@@ -11,6 +11,10 @@ import type { BlogPost } from '@/types';
 
 // This function is required by Next.js to determine which dynamic routes to pre-render.
 export async function generateStaticParams() {
+  // If the admin SDK isn't configured, return an empty array to avoid crashing.
+  if (!db) {
+    return [];
+  }
   try {
     const postsCol = collection(db, 'blogPosts');
     const postSnapshot = await getDocs(postsCol);
@@ -25,6 +29,10 @@ export async function generateStaticParams() {
 }
 
 async function getPost(slug: string): Promise<BlogPost | null> {
+    // If the admin SDK isn't configured, return null to avoid crashing.
+    if (!db) {
+        return null;
+    }
     try {
         const q = query(collection(db, "blogPosts"), where("slug", "==", slug), limit(1));
         const querySnapshot = await getDocs(q);
