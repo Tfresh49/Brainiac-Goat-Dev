@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -13,12 +14,13 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
-import { Eye, Archive, Trash2, RefreshCw } from 'lucide-react';
+import { Eye, Archive, Trash2, RefreshCw, ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { collection, getDocs, orderBy, query, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Inquiry } from '@/types';
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 export default function InquiriesPage() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
@@ -80,10 +82,18 @@ export default function InquiriesPage() {
             <CardTitle>Contact Inquiries</CardTitle>
             <CardDescription>A list of messages received from the contact form.</CardDescription>
         </div>
-        <Button onClick={fetchInquiries} disabled={isLoading} variant="outline" size="sm">
-            <RefreshCw className={cn("mr-2 h-4 w-4", isLoading && "animate-spin")} />
-            Refresh
-        </Button>
+        <div className='flex items-center gap-4'>
+             <Button variant="outline" asChild>
+                <Link href="/admin-418EPX200">
+                    <ArrowLeft className="mr-2 h-4 w-4"/>
+                    Back to Dashboard
+                </Link>
+            </Button>
+            <Button onClick={fetchInquiries} disabled={isLoading} variant="outline" size="sm">
+                <RefreshCw className={cn("mr-2 h-4 w-4", isLoading && "animate-spin")} />
+                Refresh
+            </Button>
+        </div>
       </CardHeader>
       <CardContent>
         <div className="rounded-lg border">

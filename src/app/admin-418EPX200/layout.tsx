@@ -1,15 +1,52 @@
 
-import { Shield, LayoutDashboard, Code, Rss, Music, Mail, MessageSquare } from 'lucide-react';
+'use client';
+
+import { useEffect, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Shield } from 'lucide-react';
 import { adminNavItems } from '@/lib/data';
 import Link from 'next/link';
 import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
+import { AdminChatbot } from '@/components/admin-chatbot';
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (isClient) {
+      const isAuthenticated = localStorage.getItem('tfresh-admin-auth') === 'true';
+      if (!isAuthenticated && pathname !== '/admin-418EPX200/login') {
+        router.push('/admin-418EPX200/login');
+      }
+    }
+  }, [isClient, pathname, router]);
+  
+  const handleLogout = () => {
+    localStorage.removeItem('tfresh-admin-auth');
+    router.push('/admin-418EPX200/login');
+  };
+
+  if (!isClient) {
+    // Render nothing or a loading spinner on the server to avoid flash of content
+    return null;
+  }
+  
+  if (pathname === '/admin-418EPX200/login') {
+      return <>{children}</>;
+  }
+
+
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-muted/40 md:block">
@@ -34,6 +71,11 @@ export default function AdminLayout({
               ))}
             </nav>
           </div>
+           <div className="mt-auto p-4">
+            <Button onClick={handleLogout} variant="outline" className="w-full">
+              Logout
+            </Button>
+          </div>
         </div>
       </div>
       <div className="flex flex-col">
@@ -46,6 +88,7 @@ export default function AdminLayout({
             {children}
         </main>
       </div>
+      <AdminChatbot />
     </div>
   );
 }

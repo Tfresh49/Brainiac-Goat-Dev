@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog";
-import { PlusCircle, Edit, Trash2 } from "lucide-react";
+import { PlusCircle, Edit, Trash2, ArrowLeft } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +16,7 @@ import { db } from "@/lib/firebase";
 import type { BlogPost } from "@/types";
 import { format } from "date-fns";
 import { uploadImage } from "@/lib/imgbb";
+import Link from "next/link";
 
 export default function AdminBlogPage() {
     const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -145,53 +146,61 @@ export default function AdminBlogPage() {
                     <CardTitle>Blog Posts</CardTitle>
                     <CardDescription>Create and manage your blog articles.</CardDescription>
                 </div>
-                 <Dialog open={open} onOpenChange={(isOpen) => { setOpen(isOpen); if (!isOpen) resetForm(); }}>
-                    <DialogTrigger asChild>
-                        <Button>
-                            <PlusCircle className="mr-2 h-4 w-4"/>
-                            New Post
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-[625px]">
-                        <form onSubmit={handleSubmit}>
-                            <DialogHeader>
-                                <DialogTitle>{editingPost ? 'Edit Blog Post' : 'Create New Blog Post'}</DialogTitle>
-                                <DialogDescription>
-                                    Fill out the details for your blog post.
-                                </DialogDescription>
-                            </DialogHeader>
-                            <div className="grid gap-4 py-4">
-                                <div className="grid grid-cols-4 items-center gap-4">
-                                    <Label htmlFor="title" className="text-right">Title</Label>
-                                    <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} className="col-span-3" />
+                 <div className="flex items-center gap-4">
+                    <Button variant="outline" asChild>
+                        <Link href="/admin-418EPX200">
+                            <ArrowLeft className="mr-2 h-4 w-4"/>
+                            Back to Dashboard
+                        </Link>
+                    </Button>
+                    <Dialog open={open} onOpenChange={(isOpen) => { setOpen(isOpen); if (!isOpen) resetForm(); }}>
+                        <DialogTrigger asChild>
+                            <Button>
+                                <PlusCircle className="mr-2 h-4 w-4"/>
+                                New Post
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[625px]">
+                            <form onSubmit={handleSubmit}>
+                                <DialogHeader>
+                                    <DialogTitle>{editingPost ? 'Edit Blog Post' : 'Create New Blog Post'}</DialogTitle>
+                                    <DialogDescription>
+                                        Fill out the details for your blog post.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div className="grid gap-4 py-4">
+                                    <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="title" className="text-right">Title</Label>
+                                        <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} className="col-span-3" />
+                                    </div>
+                                    <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="excerpt" className="text-right">Excerpt</Label>
+                                        <Textarea id="excerpt" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} className="col-span-3" />
+                                    </div>
+                                     <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="content" className="text-right">Content</Label>
+                                        <Textarea id="content" value={content} onChange={(e) => setContent(e.target.value)} className="col-span-3" rows={8}/>
+                                    </div>
+                                    <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="tags" className="text-right">Tags</Label>
+                                        <Input id="tags" placeholder="react, nextjs, music" value={tags} onChange={(e) => setTags(e.target.value)} className="col-span-3" />
+                                    </div>
+                                     <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="image" className="text-right">Image</Label>
+                                        <Input id="image" type="file" onChange={(e) => setImageFile(e.target.files ? e.target.files[0] : null)} className="col-span-3" />
+                                    </div>
+                                    {editingPost?.image && <div className="text-right col-span-4 text-sm text-muted-foreground">Current image will be kept if no new one is uploaded.</div>}
                                 </div>
-                                <div className="grid grid-cols-4 items-center gap-4">
-                                    <Label htmlFor="excerpt" className="text-right">Excerpt</Label>
-                                    <Textarea id="excerpt" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} className="col-span-3" />
-                                </div>
-                                 <div className="grid grid-cols-4 items-center gap-4">
-                                    <Label htmlFor="content" className="text-right">Content</Label>
-                                    <Textarea id="content" value={content} onChange={(e) => setContent(e.target.value)} className="col-span-3" rows={8}/>
-                                </div>
-                                <div className="grid grid-cols-4 items-center gap-4">
-                                    <Label htmlFor="tags" className="text-right">Tags</Label>
-                                    <Input id="tags" placeholder="react, nextjs, music" value={tags} onChange={(e) => setTags(e.target.value)} className="col-span-3" />
-                                </div>
-                                 <div className="grid grid-cols-4 items-center gap-4">
-                                    <Label htmlFor="image" className="text-right">Image</Label>
-                                    <Input id="image" type="file" onChange={(e) => setImageFile(e.target.files ? e.target.files[0] : null)} className="col-span-3" />
-                                </div>
-                                {editingPost?.image && <div className="text-right col-span-4 text-sm text-muted-foreground">Current image will be kept if no new one is uploaded.</div>}
-                            </div>
-                            <DialogFooter>
-                                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
-                                <Button type="submit" disabled={isSubmitting}>
-                                    {isSubmitting ? 'Saving...' : editingPost ? 'Update Post' : 'Create Post'}
-                                </Button>
-                            </DialogFooter>
-                        </form>
-                    </DialogContent>
-                </Dialog>
+                                <DialogFooter>
+                                    <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                                    <Button type="submit" disabled={isSubmitting}>
+                                        {isSubmitting ? 'Saving...' : editingPost ? 'Update Post' : 'Create Post'}
+                                    </Button>
+                                </DialogFooter>
+                            </form>
+                        </DialogContent>
+                    </Dialog>
+                </div>
             </CardHeader>
             <CardContent>
                  {isLoading ? <p>Loading posts...</p> : posts.length > 0 ? (

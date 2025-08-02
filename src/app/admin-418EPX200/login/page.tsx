@@ -18,10 +18,10 @@ export default function AdminLoginPage() {
     const handleLogin = (e: React.FormEvent) => {
         e.preventDefault();
         // This is a temporary, insecure login check.
-        // We will replace this with Firebase Authentication.
+        // We will replace this with Firebase Authentication later.
         if (email === 'brainiacgoatdev.admin@instmail.uk' && password === '418epx200') {
-            // In a real app, we'd set a session cookie or token.
-            // For now, we'll just redirect.
+            // Set a flag in local storage to indicate the user is logged in
+            localStorage.setItem('tfresh-admin-auth', 'true');
             router.push('/admin-418EPX200');
         } else {
             setError('Invalid email or password.');
