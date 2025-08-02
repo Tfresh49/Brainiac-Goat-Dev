@@ -1,5 +1,4 @@
 
-
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -51,7 +50,6 @@ async function getLatestData() {
 
         const latestTestimonials = testimonialsSnapshot.docs.map(doc => {
             const data = doc.data();
-            // Convert timestamp to a serializable format (ISO string)
             const createdAt = data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString();
             return {
                  id: doc.id,
@@ -63,7 +61,6 @@ async function getLatestData() {
         return { latestProjects, latestPosts, latestTrack, latestTestimonials };
     } catch(error) {
         console.error("Could not fetch latest data:", error);
-        // Return empty arrays to allow the page to render without crashing.
         return { latestProjects: [], latestPosts: [], latestTrack: null, latestTestimonials: [] };
     }
 }

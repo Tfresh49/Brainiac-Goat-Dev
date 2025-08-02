@@ -1,5 +1,4 @@
 
-
 import { BlogCard } from '@/components/blog-card';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { getAdminDb } from '@/lib/firebase-admin';
@@ -15,7 +14,6 @@ async function getBlogPosts(): Promise<BlogPost[]> {
         const postSnapshot = await getDocs(postsCol);
         return postSnapshot.docs.map(doc => {
             const data = doc.data();
-            // Convert Firestore Timestamp to Date, then to ISO string for serialization
             const publishedAt = data.publishedAt.toDate ? data.publishedAt.toDate().toISOString() : data.publishedAt;
             return {
                 id: doc.id,

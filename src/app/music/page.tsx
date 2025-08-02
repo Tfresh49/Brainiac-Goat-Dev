@@ -1,5 +1,4 @@
 
-
 import { MusicPlayer } from '@/components/music-player';
 import { Card, CardContent } from '@/components/ui/card';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';

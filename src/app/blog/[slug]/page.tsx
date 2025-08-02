@@ -1,5 +1,4 @@
 
-
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
@@ -44,7 +43,6 @@ async function getPost(slug: string): Promise<BlogPost | null> {
         const postDoc = querySnapshot.docs[0];
         const postData = postDoc.data();
         
-        // Ensure publishedAt is a serializable format (string)
         const publishedAt = postData.publishedAt.toDate ? postData.publishedAt.toDate().toISOString() : postData.publishedAt;
 
         return {
@@ -62,7 +60,6 @@ async function getPost(slug: string): Promise<BlogPost | null> {
 // Helper component to render simple markdown-like content
 const SimpleMarkdown = ({ content }: { content: string }) => {
   if (!content) return null;
-  // This regex handles code blocks with optional language specifiers
   const blocks = content.trim().split(/(\n```(?:[a-z]+)?\n[\s\S]*?\n```\n)/g);
 
   return (
@@ -80,7 +77,7 @@ const SimpleMarkdown = ({ content }: { content: string }) => {
 
         return block.split('\n').map((line, lineIndex) => {
           line = line.trim();
-          if (line === '') return null; // Skip empty lines between paragraphs
+          if (line === '') return null;
           
           if (line.startsWith('### ')) {
             return <h3 key={`${index}-${lineIndex}`} className="text-2xl font-bold font-headline mt-6 mb-3">{line.substring(4)}</h3>;

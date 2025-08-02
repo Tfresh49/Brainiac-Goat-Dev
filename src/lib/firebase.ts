@@ -17,6 +17,7 @@ let app: FirebaseApp;
 let auth: Auth;
 let firestore: Firestore;
 
+// This function ensures that we initialize the client-side app only once.
 function initializeClientApp() {
     if (getApps().length === 0) {
         app = initializeApp(firebaseConfig);
@@ -27,21 +28,20 @@ function initializeClientApp() {
     firestore = getFirestore(app);
 }
 
-// Ensure initialization happens only on the client side.
+// Ensure initialization is attempted only in the browser.
 if (typeof window !== 'undefined') {
     initializeClientApp();
 }
 
-// Getter function for the database instance
-function getFirebaseDb() {
-    // This function can be called from components, and it will return the initialized firestore instance.
-    // If it hasn't been initialized yet (e.g., in a server environment where this file might be imported),
-    // we ensure it gets initialized. This is a safeguard.
+// Getter function for the Firestore database instance
+function db() {
+    // If firestore is not initialized (e.g., in a server context where this might be imported),
+    // we re-run initialization. This is a safeguard.
     if (!firestore) {
        initializeClientApp();
     }
     return firestore;
 }
 
-export { app, auth };
-export const db = getFirebaseDb;
+// We export the initialized services directly for use in client components.
+export { auth, db };
