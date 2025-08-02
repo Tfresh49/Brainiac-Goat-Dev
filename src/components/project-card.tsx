@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -38,32 +39,36 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </div>
       </CardContent>
       <CardFooter className="flex justify-between">
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button>
-              <Eye className="mr-2 h-4 w-4" />
-              View Preview
+        {project.livePreviewUrl && (
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button>
+                <Eye className="mr-2 h-4 w-4" />
+                View Preview
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-4xl h-[80vh] p-0">
+              <DialogHeader className="p-4 border-b">
+                <DialogTitle>{project.title}</DialogTitle>
+              </DialogHeader>
+              <iframe
+                src={project.livePreviewUrl}
+                className="w-full h-full border-0"
+                title={project.title}
+                allow="accelerometer; ambient-light-sensor; camera; encrypted-media; geolocation; gyroscope; hid; microphone; midi; payment; usb; vr; xr-spatial-tracking"
+                sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
+              />
+            </DialogContent>
+          </Dialog>
+        )}
+        {project.githubUrl && (
+            <Button variant="outline" asChild>
+            <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+                <Github className="mr-2 h-4 w-4" />
+                Source
+            </a>
             </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-4xl h-[80vh] p-0">
-            <DialogHeader className="p-4 border-b">
-              <DialogTitle>{project.title}</DialogTitle>
-            </DialogHeader>
-            <iframe
-              src={project.livePreviewUrl}
-              className="w-full h-full border-0"
-              title={project.title}
-              allow="accelerometer; ambient-light-sensor; camera; encrypted-media; geolocation; gyroscope; hid; microphone; midi; payment; usb; vr; xr-spatial-tracking"
-              sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
-            />
-          </DialogContent>
-        </Dialog>
-        <Button variant="outline" asChild>
-          <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-            <Github className="mr-2 h-4 w-4" />
-            Source
-          </a>
-        </Button>
+        )}
       </CardFooter>
     </Card>
   );
