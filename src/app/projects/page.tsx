@@ -1,5 +1,4 @@
 
-
 import { ProjectCard } from '@/components/project-card';
 import { collection, getDocs } from 'firebase/firestore';
 import { getAdminDb } from '@/lib/firebase-admin';
@@ -8,6 +7,7 @@ import type { Project } from '@/types';
 async function getProjects(): Promise<Project[]> {
     const db = getAdminDb();
     if (!db) {
+        console.warn("Firebase Admin DB is not available. Skipping fetching projects.");
         return [];
     }
     try {
