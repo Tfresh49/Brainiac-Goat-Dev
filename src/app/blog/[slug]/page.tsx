@@ -50,7 +50,7 @@ async function getPost(slug: string): Promise<BlogPost | null> {
         return {
             id: postDoc.id,
             ...postData,
-            publishedAt: new Date(publishedAt)
+            publishedAt: publishedAt
         } as BlogPost;
     } catch (error) {
         console.error(`Error fetching post with slug ${slug}:`, error);

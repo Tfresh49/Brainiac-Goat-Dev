@@ -19,12 +19,12 @@ export default function AboutPage() {
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
-  const followerDocRef = doc(db(), 'siteStats', 'followers');
-
   // Fetch initial follower count
   useEffect(() => {
     const fetchFollowerCount = async () => {
       try {
+        const firestore = db();
+        const followerDocRef = doc(firestore, 'siteStats', 'followers');
         const docSnap = await getDoc(followerDocRef);
         if (docSnap.exists()) {
           setFollowers(docSnap.data().count);
@@ -42,7 +42,7 @@ export default function AboutPage() {
     };
 
     fetchFollowerCount();
-  }, []);
+  }, [toast]);
 
   // Check local storage for follow status
   useEffect(() => {
@@ -56,6 +56,8 @@ export default function AboutPage() {
     if (isLoading) return;
 
     try {
+      const firestore = db();
+      const followerDocRef = doc(firestore, 'siteStats', 'followers');
       if (isFollowing) {
         // Unfollow logic - we don't decrement the count as per your request
         localStorage.setItem('isFollowingTfresh', 'false');

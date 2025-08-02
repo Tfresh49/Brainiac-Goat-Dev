@@ -36,7 +36,8 @@ export default function AdminMusicPage() {
     const fetchTracks = async() => {
         setIsLoading(true);
         try {
-            const querySnapshot = await getDocs(collection(db(), "tracks"));
+            const firestore = db();
+            const querySnapshot = await getDocs(collection(firestore, "tracks"));
             const tracksData = querySnapshot.docs.map(doc => ({
                 id: doc.id,
                 ...doc.data()
@@ -79,7 +80,8 @@ export default function AdminMusicPage() {
 
     const handleDelete = async(trackId: string) => {
         try {
-            await deleteDoc(doc(db(), "tracks", trackId));
+            const firestore = db();
+            await deleteDoc(doc(firestore, "tracks", trackId));
             toast({
                 title: "Success",
                 description: "Track deleted successfully."
@@ -147,8 +149,9 @@ export default function AdminMusicPage() {
                 uploadedAt: serverTimestamp(),
             };
 
+            const firestore = db();
             if (editingTrack) {
-                const trackRef = doc(db(), "tracks", editingTrack.id);
+                const trackRef = doc(firestore, "tracks", editingTrack.id);
                 await updateDoc(trackRef, {
                     title,
                     artist,
@@ -160,7 +163,7 @@ export default function AdminMusicPage() {
                     description: "Track updated successfully."
                 });
             } else {
-                await addDoc(collection(db(), "tracks"), trackData);
+                await addDoc(collection(firestore, "tracks"), trackData);
                 toast({
                     title: "Success",
                     description: "New track uploaded successfully."
@@ -391,4 +394,3 @@ export default function AdminMusicPage() {
                     /Card>
             )
         }
-    

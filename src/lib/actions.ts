@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from './firebase';
+import { getAdminDb } from './firebase-admin';
 
 
 const contactFormSchema = z.object({
@@ -43,9 +43,16 @@ export async function submitContactForm(
       errors: validatedFields.error.flatten().fieldErrors,
     };
   }
+  
+  const firestore = getAdminDb();
+  if (!firestore) {
+    return {
+      message: 'Server error: Could not connect to the database. Please try again later.',
+      success: false,
+    };
+  }
 
   try {
-    const firestore = db();
     await addDoc(collection(firestore, 'inquiries'), {
       ...validatedFields.data,
       receivedAt: serverTimestamp(),

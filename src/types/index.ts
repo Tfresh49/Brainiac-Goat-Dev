@@ -46,7 +46,7 @@ export type BlogPost = {
   content: string;
   image: string;
   imageHint: string;
-  publishedAt: string | Date; // Allow both string and Date
+  publishedAt: string; // Should always be a string for serialization
   tags: string[];
   stats: {
     likes: number;

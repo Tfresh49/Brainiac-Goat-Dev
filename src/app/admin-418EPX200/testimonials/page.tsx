@@ -33,7 +33,8 @@ export default function AdminTestimonialsPage() {
     const fetchTestimonials = async () => {
         setIsLoading(true);
         try {
-            const q = query(collection(db(), "testimonials"), orderBy("createdAt", "desc"));
+            const firestore = db();
+            const q = query(collection(firestore, "testimonials"), orderBy("createdAt", "desc"));
             const querySnapshot = await getDocs(q);
             const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Testimonial));
             setTestimonials(data);
@@ -67,7 +68,8 @@ export default function AdminTestimonialsPage() {
     const handleDelete = async (testimonialId: string) => {
         if (!confirm("Are you sure you want to delete this testimonial?")) return;
         try {
-            await deleteDoc(doc(db(), "testimonials", testimonialId));
+            const firestore = db();
+            await deleteDoc(doc(firestore, "testimonials", testimonialId));
             toast({ title: "Success", description: "Testimonial deleted successfully." });
             fetchTestimonials();
         } catch (error) {
@@ -78,7 +80,8 @@ export default function AdminTestimonialsPage() {
 
     const handleToggleApprove = async (testimonial: Testimonial) => {
          try {
-            const testimonialRef = doc(db(), "testimonials", testimonial.id);
+            const firestore = db();
+            const testimonialRef = doc(firestore, "testimonials", testimonial.id);
             await updateDoc(testimonialRef, { approved: !testimonial.approved });
             toast({ title: "Success", description: `Testimonial status updated.` });
             fetchTestimonials();
@@ -105,12 +108,13 @@ export default function AdminTestimonialsPage() {
                 createdAt: editingTestimonial ? editingTestimonial.createdAt : serverTimestamp(),
             };
 
+            const firestore = db();
             if (editingTestimonial) {
-                const testimonialRef = doc(db(), "testimonials", editingTestimonial.id);
+                const testimonialRef = doc(firestore, "testimonials", editingTestimonial.id);
                 await updateDoc(testimonialRef, testimonialData);
                 toast({ title: "Success", description: "Testimonial updated successfully." });
             } else {
-                await addDoc(collection(db(), "testimonials"), testimonialData);
+                await addDoc(collection(firestore, "testimonials"), testimonialData);
                 toast({ title: "Success", description: "New testimonial added successfully." });
             }
             

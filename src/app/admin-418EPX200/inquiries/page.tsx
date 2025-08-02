@@ -31,7 +31,8 @@ export default function InquiriesPage() {
   const fetchInquiries = async () => {
     setIsLoading(true);
     try {
-      const q = query(collection(db(), "inquiries"), orderBy("receivedAt", "desc"));
+      const firestore = db();
+      const q = query(collection(firestore, "inquiries"), orderBy("receivedAt", "desc"));
       const querySnapshot = await getDocs(q);
       const inquiriesData = querySnapshot.docs.map(doc => {
         const data = doc.data();
@@ -52,11 +53,12 @@ export default function InquiriesPage() {
 
   useEffect(() => {
     fetchInquiries();
-  }, [toast]);
+  }, []);
 
   const updateStatus = async (id: string, status: 'Read' | 'Archived') => {
     try {
-      const inquiryRef = doc(db(), "inquiries", id);
+      const firestore = db();
+      const inquiryRef = doc(firestore, "inquiries", id);
       await updateDoc(inquiryRef, { status });
       toast({ title: "Success", description: `Inquiry marked as ${status}.`});
       fetchInquiries();
@@ -67,7 +69,8 @@ export default function InquiriesPage() {
   
   const deleteInquiry = async (id: string) => {
     try {
-      await deleteDoc(doc(db(), "inquiries", id));
+      const firestore = db();
+      await deleteDoc(doc(firestore, "inquiries", id));
       toast({ title: "Success", description: "Inquiry deleted." });
       fetchInquiries();
     } catch (error) {

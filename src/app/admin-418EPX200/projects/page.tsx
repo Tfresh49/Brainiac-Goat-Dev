@@ -38,7 +38,8 @@ export default function AdminProjectsPage() {
     const fetchProjects = async () => {
         setIsLoading(true);
         try {
-            const querySnapshot = await getDocs(collection(db(), "projects"));
+            const firestore = db();
+            const querySnapshot = await getDocs(collection(firestore, "projects"));
             const projectsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
             setProjects(projectsData);
         } catch (error) {
@@ -75,7 +76,8 @@ export default function AdminProjectsPage() {
     
     const handleDelete = async (projectId: string) => {
         try {
-            await deleteDoc(doc(db(), "projects", projectId));
+            const firestore = db();
+            await deleteDoc(doc(firestore, "projects", projectId));
             toast({ title: "Success", description: "Project deleted successfully." });
             fetchProjects(); // Refresh list
         } catch (error) {
@@ -116,14 +118,15 @@ export default function AdminProjectsPage() {
                 stats: editingProject ? editingProject.stats : { likes: 0, views: 0, comments: 0 },
             };
 
+            const firestore = db();
             if (editingProject) {
                 // Update existing project
-                const projectRef = doc(db(), "projects", editingProject.id);
+                const projectRef = doc(firestore, "projects", editingProject.id);
                 await updateDoc(projectRef, projectData);
                 toast({ title: "Success", description: "Project updated successfully." });
             } else {
                 // Add new project
-                await addDoc(collection(db(), "projects"), projectData);
+                await addDoc(collection(firestore, "projects"), projectData);
                 toast({ title: "Success", description: "New project added successfully." });
             }
             
@@ -255,5 +258,3 @@ export default function AdminProjectsPage() {
         </Card>
     )
 }
-
-    

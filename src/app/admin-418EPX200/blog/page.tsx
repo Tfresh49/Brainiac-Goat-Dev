@@ -37,8 +37,9 @@ export default function AdminBlogPage() {
     const fetchPosts = async () => {
         setIsLoading(true);
         try {
-            const querySnapshot = await getDocs(collection(db(), "blogPosts"));
-            const postsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as BlogPost));
+            const firestore = db();
+            const querySnapshot = await getDocs(collection(firestore, "blogPosts"));
+            const postsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), publishedAt: doc.data().publishedAt.toDate ? doc.data().publishedAt.toDate().toISOString() : doc.data().publishedAt } as BlogPost));
             setPosts(postsData);
         } catch (error) {
             console.error("Error fetching posts: ", error);
@@ -72,7 +73,8 @@ export default function AdminBlogPage() {
     
     const handleDelete = async (postId: string) => {
         try {
-            await deleteDoc(doc(db(), "blogPosts", postId));
+            const firestore = db();
+            await deleteDoc(doc(firestore, "blogPosts", postId));
             toast({ title: "Success", description: "Blog post deleted successfully." });
             fetchPosts(); // Refresh list
         } catch (error) {
@@ -115,14 +117,15 @@ export default function AdminBlogPage() {
                 slug: title.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, ''),
             };
 
+            const firestore = db();
             if (editingPost) {
                 // Update existing post
-                const postRef = doc(db(), "blogPosts", editingPost.id);
+                const postRef = doc(firestore, "blogPosts", editingPost.id);
                 await updateDoc(postRef, postData);
                 toast({ title: "Success", description: "Post updated successfully." });
             } else {
                 // Add new post
-                await addDoc(collection(db(), "blogPosts"), postData);
+                await addDoc(collection(firestore, "blogPosts"), postData);
                 toast({ title: "Success", description: "New post created successfully." });
             }
             
@@ -253,5 +256,3 @@ export default function AdminBlogPage() {
         </Card>
     )
 }
-
-    
