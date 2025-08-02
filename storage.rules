@@ -1,11 +1,6 @@
 rules_version = '2';
-
 service firebase.storage {
   match /b/{bucket}/o {
-    // Allow public read access to all files.
-    // This is necessary for displaying images and playing music tracks.
-    // Allow write access for now to enable admin uploads.
-    // TODO: Restrict write access to authenticated admin users.
     match /{allPaths=**} {
       allow read, write: if true;
     }

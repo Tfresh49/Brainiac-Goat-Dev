@@ -1,44 +1,8 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow public read access to most collections, which is necessary for the public-facing site
-    match /projects/{projectId} {
-      allow read: if true;
-      // Allow write access for now to enable admin functionality.
-      // TODO: Restrict write access to authenticated admin users.
-      allow write: if true;
-    }
-
-    match /blogPosts/{postId} {
-      allow read: if true;
-      allow write: if true; // TODO: Restrict to admin
-    }
-
-    match /tracks/{trackId} {
-      allow read: if true;
-      allow write: if true; // TODO: Restrict to admin
-    }
-    
-    match /testimonials/{testimonialId} {
-      // Allow anyone to submit a testimonial, but only allow reading of approved ones.
-      // Admin will have full access.
-      allow read: if resource.data.approved == true;
-      allow create: if true;
-      allow update, delete: if true; // TODO: Restrict to admin
-    }
-
-    match /siteStats/{statId} {
-      // Allow public reads for stats like follower counts
-      // Allow anyone to increment, as per the "Follow Me" logic.
+    match /{document=**} {
       allow read, write: if true;
-    }
-
-    // Allow anyone to create an inquiry (contact form submission)
-    match /inquiries/{inquiryId} {
-       allow create: if true;
-       // Only admin should be able to read/update/delete inquiries
-       allow read, update, delete: if true; // TODO: Restrict to admin
     }
   }
 }
