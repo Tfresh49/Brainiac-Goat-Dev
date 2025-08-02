@@ -50,9 +50,9 @@ export default function AdminProjectsPage() {
                             </div>
                              <div className="grid grid-cols-4 items-center gap-4">
                                 <Label htmlFor="image" className="text-right">
-                                Image URL
+                                Image
                                 </Label>
-                                <Input id="image" className="col-span-3" />
+                                <Input id="image" type="file" className="col-span-3" />
                             </div>
                              <div className="grid grid-cols-4 items-center gap-4">
                                 <Label htmlFor="liveUrl" className="text-right">

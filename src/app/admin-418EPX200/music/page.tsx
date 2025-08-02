@@ -50,15 +50,15 @@ export default function AdminMusicPage() {
                             </div>
                              <div className="grid grid-cols-4 items-center gap-4">
                                 <Label htmlFor="cover" className="text-right">
-                                Cover URL
+                                Cover Art
                                 </Label>
-                                <Input id="cover" className="col-span-3" />
+                                <Input id="cover" type="file" className="col-span-3" />
                             </div>
                              <div className="grid grid-cols-4 items-center gap-4">
                                 <Label htmlFor="audio" className="text-right">
-                                Audio URL
+                                Audio File
                                 </Label>
-                                <Input id="audio" className="col-span-3" />
+                                <Input id="audio" type="file" className="col-span-3" />
                             </div>
                         </div>
                         <DialogFooter>
