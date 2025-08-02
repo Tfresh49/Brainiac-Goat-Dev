@@ -21,6 +21,7 @@ import { db } from '@/lib/firebase';
 import type { Inquiry } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 export default function InquiriesPage() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
@@ -51,7 +52,7 @@ export default function InquiriesPage() {
 
   useEffect(() => {
     fetchInquiries();
-  }, []);
+  }, [toast]);
 
   const updateStatus = async (id: string, status: 'Read' | 'Archived') => {
     try {
@@ -65,7 +66,6 @@ export default function InquiriesPage() {
   };
   
   const deleteInquiry = async (id: string) => {
-    if (!confirm("Are you sure you want to permanently delete this inquiry?")) return;
     try {
       await deleteDoc(doc(db(), "inquiries", id));
       toast({ title: "Success", description: "Inquiry deleted." });
@@ -161,9 +161,23 @@ export default function InquiriesPage() {
                             <Archive className="h-4 w-4" title="Archive" />
                         </Button>
                       )}
-                      <Button variant="ghost" size="icon" className="text-destructive" onClick={() => deleteInquiry(inquiry.id)}>
-                        <Trash2 className="h-4 w-4" title="Delete" />
-                      </Button>
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="ghost" size="icon" className="text-destructive"><Trash2 className="h-4 w-4" title="Delete"/></Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete this inquiry.
+                                </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => deleteInquiry(inquiry.id)}>Delete</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
                     </TableCell>
                   </TableRow>
                 ))

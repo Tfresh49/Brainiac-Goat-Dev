@@ -4,45 +4,32 @@ import { getFirestore, Firestore } from "firebase/firestore";
 import { getAuth, Auth } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyC6DubpvMUuY4ruPq9hXCAsyEhSGhf51Io",
-  authDomain: "brainiac-goat-dev.firebaseapp.com",
-  projectId: "brainiac-goat-dev",
-  storageBucket: "brainiac-goat-dev.appspot.com",
-  messagingSenderId: "41266441671",
-  appId: "1:41266441671:web:4c173e7545070f51e63de2"
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-let app: FirebaseApp;
-let auth: Auth;
-let db: Firestore;
 
-if (typeof window !== "undefined" && !getApps().length) {
-  app = initializeApp(firebaseConfig);
-  auth = getAuth(app);
-  db = getFirestore(app);
-} else if (getApps().length) {
-    app = getApp();
-    auth = getAuth(app);
-    db = getFirestore(app);
-} else {
-    // To satisfy typescript on the server, we can provide dummy values or handle it differently.
-    // For now, we assume this will primarily be used on the client in this app.
-    // A more complex setup would be needed for server-side firebase admin SDK usage.
-}
-
-// Export a getter function for db to ensure it's initialized
-const getDb = () => {
-    if (!db) {
-        // This will re-run initialization if db is not set.
-        if (!getApps().length) {
-            app = initializeApp(firebaseConfig);
-        } else {
-            app = getApp();
-        }
-        db = getFirestore(app);
+// Singleton pattern to ensure single instance of Firebase services
+const getFirebaseApp = (): FirebaseApp => {
+    if (getApps().length > 0) {
+        return getApp();
     }
-    return db;
+    return initializeApp(firebaseConfig);
 };
 
+const getFirebaseAuth = (): Auth => {
+    return getAuth(getFirebaseApp());
+};
 
-export { app, getDb as db, auth };
+const getFirebaseDb = (): Firestore => {
+    return getFirestore(getFirebaseApp());
+};
+
+// Export singleton instances
+export const app = getFirebaseApp();
+export const auth = getFirebaseAuth();
+export const db = getFirebaseDb; // Export as a function to be called where needed

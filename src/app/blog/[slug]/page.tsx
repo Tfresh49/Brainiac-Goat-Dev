@@ -10,47 +10,58 @@ import type { BlogPost } from '@/types';
 
 // This function is required by Next.js to determine which dynamic routes to pre-render.
 export async function generateStaticParams() {
-  const postsCol = collection(db(), 'blogPosts');
-  const postSnapshot = await getDocs(postsCol);
-  const posts = postSnapshot.docs.map(doc => doc.data());
-  return posts.map((post) => ({
-    slug: post.slug,
-  }));
+  try {
+    const postsCol = collection(db(), 'blogPosts');
+    const postSnapshot = await getDocs(postsCol);
+    const posts = postSnapshot.docs.map(doc => doc.data());
+    return posts.map((post) => ({
+      slug: post.slug,
+    }));
+  } catch(error) {
+    console.error("Failed to generate static params for blog posts:", error);
+    return [];
+  }
 }
 
 async function getPost(slug: string): Promise<BlogPost | null> {
-    const q = query(collection(db(), "blogPosts"), where("slug", "==", slug), limit(1));
-    const querySnapshot = await getDocs(q);
+    try {
+        const q = query(collection(db(), "blogPosts"), where("slug", "==", slug), limit(1));
+        const querySnapshot = await getDocs(q);
 
-    if (querySnapshot.empty) {
+        if (querySnapshot.empty) {
+            return null;
+        }
+
+        const postDoc = querySnapshot.docs[0];
+        const postData = postDoc.data();
+        
+        // Ensure publishedAt is a serializable format (string)
+        const publishedAt = postData.publishedAt.toDate ? postData.publishedAt.toDate().toISOString() : postData.publishedAt;
+
+        return {
+            id: postDoc.id,
+            ...postData,
+            publishedAt: new Date(publishedAt)
+        } as BlogPost;
+    } catch (error) {
+        console.error(`Error fetching post with slug ${slug}:`, error);
         return null;
     }
-
-    const postDoc = querySnapshot.docs[0];
-    const postData = postDoc.data();
-    
-    // Ensure publishedAt is a serializable format (string)
-    const publishedAt = postData.publishedAt.toDate ? postData.publishedAt.toDate().toISOString() : postData.publishedAt;
-
-    return {
-        id: postDoc.id,
-        ...postData,
-        publishedAt: new Date(publishedAt)
-    } as BlogPost;
 }
 
 
 // Helper component to render simple markdown-like content
 const SimpleMarkdown = ({ content }: { content: string }) => {
   if (!content) return null;
-  const blocks = content.trim().split(/(\n```(?:javascript)?\n[\s\S]*?\n```\n)/g);
+  // This regex handles code blocks with optional language specifiers
+  const blocks = content.trim().split(/(\n```(?:[a-z]+)?\n[\s\S]*?\n```\n)/g);
 
   return (
     <div>
       {blocks.map((block, index) => {
         if (!block) return null;
         if (block.startsWith('\n```')) {
-          const code = block.replace(/(\n```(?:javascript)?\n|\n```\n)/g, '');
+          const code = block.replace(/(\n```(?:[a-z]+)?\n|\n```\n)/g, '');
           return (
             <pre key={index} className="bg-muted/50 p-4 rounded-md my-6 overflow-x-auto">
               <code className="font-code text-sm text-foreground">{code.trim()}</code>
@@ -59,15 +70,23 @@ const SimpleMarkdown = ({ content }: { content: string }) => {
         }
 
         return block.split('\n').map((line, lineIndex) => {
-          if (line.trim() === '') return null; // Skip empty lines between paragraphs
-          if (line.startsWith('## ')) {
-            return <h2 key={`${index}-${lineIndex}`} className="text-3xl font-bold font-headline mt-8 mb-4 text-primary">{line.substring(3)}</h2>;
-          }
+          line = line.trim();
+          if (line === '') return null; // Skip empty lines between paragraphs
+          
           if (line.startsWith('### ')) {
             return <h3 key={`${index}-${lineIndex}`} className="text-2xl font-bold font-headline mt-6 mb-3">{line.substring(4)}</h3>;
           }
+          if (line.startsWith('## ')) {
+            return <h2 key={`${index}-${lineIndex}`} className="text-3xl font-bold font-headline mt-8 mb-4 text-primary">{line.substring(3)}</h2>;
+          }
+           if (line.startsWith('# ')) {
+            return <h1 key={`${index}-${lineIndex}`} className="text-4xl font-bold font-headline mt-10 mb-5 text-primary">{line.substring(2)}</h1>;
+          }
           if (line.startsWith('- ')) {
             return <li key={`${index}-${lineIndex}`} className="my-2 text-lg leading-relaxed text-muted-foreground ml-6 list-disc">{line.substring(2)}</li>
+          }
+           if (/^\d+\.\s/.test(line)) {
+            return <li key={`${index}-${lineIndex}`} className="my-2 text-lg leading-relaxed text-muted-foreground ml-6 list-decimal">{line.replace(/^\d+\.\s/, '')}</li>
           }
           return <p key={`${index}-${lineIndex}`} className="my-4 text-lg leading-relaxed text-muted-foreground">{line}</p>;
         });
@@ -122,18 +141,20 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
           </div>
         </header>
 
-        <div className="aspect-video relative overflow-hidden rounded-lg mb-12">
-          <Image
-            src={post.image}
-            alt={post.title}
-            data-ai-hint={post.imageHint}
-            fill
-            className="object-cover"
-            priority
-          />
-        </div>
+        {post.image && (
+          <div className="aspect-video relative overflow-hidden rounded-lg mb-12">
+            <Image
+              src={post.image}
+              alt={post.title}
+              data-ai-hint={post.imageHint}
+              fill
+              className="object-cover"
+              priority
+            />
+          </div>
+        )}
         
-        <div className="max-w-none">
+        <div className="prose dark:prose-invert prose-lg max-w-none">
             <SimpleMarkdown content={post.content} />
         </div>
 

@@ -2,6 +2,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import {
   Card,
   CardContent,
@@ -13,13 +14,51 @@ import { Button } from '@/components/ui/button';
 import { adminNavItems } from '@/lib/data';
 import { Icon } from '@/components/icon';
 import { ArrowRight } from 'lucide-react';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AdminDashboard() {
+  const [stats, setStats] = useState({
+    projects: 0,
+    blogPosts: 0,
+    musicTracks: 0,
+    newInquiries: 0,
+  });
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const firestore = db();
+        const projectsSnapshot = await getDocs(collection(firestore, 'projects'));
+        const blogPostsSnapshot = await getDocs(collection(firestore, 'blogPosts'));
+        const tracksSnapshot = await getDocs(collection(firestore, 'tracks'));
+        const inquiriesSnapshot = await getDocs(collection(firestore, 'inquiries'));
+        
+        const newInquiriesCount = inquiriesSnapshot.docs.filter(doc => doc.data().status === 'New').length;
+
+        setStats({
+          projects: projectsSnapshot.size,
+          blogPosts: blogPostsSnapshot.size,
+          musicTracks: tracksSnapshot.size,
+          newInquiries: newInquiriesCount,
+        });
+      } catch (error) {
+        console.error("Error fetching stats:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
   const quickStats = [
-    { name: 'Projects', value: 0, icon: 'Code' },
-    { name: 'Blog Posts', value: 0, icon: 'Rss' },
-    { name: 'Music Tracks', value: 0, icon: 'Music' },
-    { name: 'New Inquiries', value: 0, icon: 'Mail' },
+    { name: 'Projects', value: stats.projects, icon: 'Code' },
+    { name: 'Blog Posts', value: stats.blogPosts, icon: 'Rss' },
+    { name: 'Music Tracks', value: stats.musicTracks, icon: 'Music' },
+    { name: 'New Inquiries', value: stats.newInquiries, icon: 'Mail' },
   ];
 
   return (
@@ -32,9 +71,13 @@ export default function AdminDashboard() {
               <Icon name={stat.icon as any} className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
+              {isLoading ? (
+                <Skeleton className="h-8 w-1/4" />
+              ) : (
+                <div className="text-2xl font-bold">{stat.value}</div>
+              )}
               <p className="text-xs text-muted-foreground">
-                managed in the admin panel
+                Total {stat.name.toLowerCase()}
               </p>
             </CardContent>
           </Card>

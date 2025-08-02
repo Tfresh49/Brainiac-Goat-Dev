@@ -33,6 +33,7 @@ export function ContactForm() {
   const [state, formAction] = useActionState(submitContactForm, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
+  const [selectedCategory, setSelectedCategory] = useState('Hire');
 
   useEffect(() => {
     if (state.message) {
@@ -42,6 +43,7 @@ export function ContactForm() {
           description: state.message,
         });
         formRef.current?.reset();
+        setSelectedCategory('Hire');
       } else if (!state.success && !state.errors) {
         toast({
           title: 'Error',
@@ -78,7 +80,7 @@ export function ContactForm() {
       </div>
        <div className="space-y-2">
           <Label htmlFor="category">Inquiry Category</Label>
-            <Select name="category" defaultValue="Hire" required>
+            <Select name="category" value={selectedCategory} onValueChange={setSelectedCategory} required>
                 <SelectTrigger id="category" className="w-full">
                     <SelectValue placeholder="Select a category" />
                 </SelectTrigger>
