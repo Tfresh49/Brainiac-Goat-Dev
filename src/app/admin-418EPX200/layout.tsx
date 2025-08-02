@@ -1,3 +1,4 @@
+
 import { Shield, LayoutDashboard, Code, Rss, Music, Mail, MessageSquare } from 'lucide-react';
 import { adminNavItems } from '@/lib/data';
 import Link from 'next/link';
@@ -37,7 +38,6 @@ export default function AdminLayout({
       </div>
       <div className="flex flex-col">
          <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6">
-            {/* Mobile nav can go here if needed */}
             <div className='w-full flex-1'>
                  <h1 className="text-xl font-bold font-headline">Dashboard</h1>
             </div>
