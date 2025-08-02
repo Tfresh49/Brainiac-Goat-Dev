@@ -2,7 +2,7 @@
 'use server';
 
 export async function uploadFile(file: File): Promise<string | null> {
-  const userHash = 'K53d9ed4e9b7b8fa5076169402'; // Your Catbox user hash
+  const userHash = 'K53d9ed4e9b7b8fa5076169402'; 
   if (!userHash) {
     console.error('Catbox user hash is not configured.');
     return null;
@@ -25,16 +25,16 @@ export async function uploadFile(file: File): Promise<string | null> {
         // Catbox returns 'Invalid userhash.' as a 200 OK response, so we need to check the text
         if (url.includes('Invalid userhash')) {
             console.error('Catbox upload failed: Invalid userhash provided.');
-            return null;
+            throw new Error('Catbox upload failed: Invalid userhash provided.');
         }
         return url;
     } else {
         const errorText = await response.text();
         console.error('Catbox upload failed:', errorText);
-        return null;
+        throw new Error(`Catbox API error: ${errorText}`);
     }
   } catch (error) {
     console.error('Error uploading to Catbox:', error);
-    return null;
+    throw error;
   }
 }

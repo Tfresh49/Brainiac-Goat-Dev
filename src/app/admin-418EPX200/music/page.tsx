@@ -14,7 +14,7 @@ import { collection, addDoc, getDocs, deleteDoc, doc, updateDoc, serverTimestamp
 import { db } from "@/lib/firebase";
 import type { Track } from "@/types";
 import { uploadImage } from "@/lib/imgbb";
-import { uploadFile } from "@/lib/catbox";
+import { uploadFileToFilesFm } from "@/lib/filesfm";
 import Link from "next/link";
 
 
@@ -65,10 +65,10 @@ export default function AdminMusicPage() {
         setOpen(true);
     };
 
-    const handleDelete = async (track: Track & { uploadedAt?: any }) => {
+    const handleDelete = async (trackId: string) => {
         if (!confirm("Are you sure you want to delete this track? This action cannot be undone.")) return;
         try {
-            await deleteDoc(doc(db, "tracks", track.id));
+            await deleteDoc(doc(db, "tracks", trackId));
             toast({ title: "Success", description: "Track deleted successfully." });
             fetchTracks();
         } catch (error) {
@@ -90,6 +90,7 @@ export default function AdminMusicPage() {
             let audioUrl = editingTrack?.audioSrc || '';
 
             if (coverFile) {
+                toast({ title: "Uploading cover art..."});
                 const uploadedCoverUrl = await uploadImage(coverFile);
                 if (uploadedCoverUrl) {
                     coverUrl = uploadedCoverUrl;
@@ -99,11 +100,12 @@ export default function AdminMusicPage() {
             }
 
             if (audioFile) {
-                const uploadedAudioUrl = await uploadFile(audioFile);
+                toast({ title: "Uploading audio file..."});
+                const uploadedAudioUrl = await uploadFileToFilesFm(audioFile);
                 if (uploadedAudioUrl) {
                     audioUrl = uploadedAudioUrl;
                 } else {
-                     throw new Error("Audio file upload to Catbox failed. Please check your user hash or try again later.");
+                     throw new Error("Audio file upload to files.fm failed. Please check your API key or try again later.");
                 }
             }
 
@@ -166,7 +168,7 @@ export default function AdminMusicPage() {
                                 <DialogHeader>
                                 <DialogTitle>{editingTrack ? 'Edit Track' : 'Upload New Track'}</DialogTitle>
                                 <DialogDescription>
-                                    Enter the details for your music track.
+                                    Enter the details for your music track. You must have a files.fm API key set in your .env file.
                                 </DialogDescription>
                                 </DialogHeader>
                                 <div className="grid gap-4 py-4">
@@ -225,7 +227,7 @@ export default function AdminMusicPage() {
                                     <TableCell>{track.artist}</TableCell>
                                     <TableCell className="text-right">
                                         <Button variant="ghost" size="icon" onClick={() => handleEditClick(track)}><Edit className="h-4 w-4"/></Button>
-                                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDelete(track)}><Trash2 className="h-4 w-4"/></Button>
+                                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDelete(track.id)}><Trash2 className="h-4 w-4"/></Button>
                                     </TableCell>
                                 </TableRow>
                             ))}
