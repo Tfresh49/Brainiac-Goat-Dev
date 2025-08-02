@@ -9,14 +9,14 @@ import { ProjectCard } from '@/components/project-card';
 import { BlogCard } from '@/components/blog-card';
 import { MusicPlayer } from '@/components/music-player';
 import { collection, getDocs, orderBy, query, limit, where } from 'firebase/firestore';
-import db from '@/lib/firebase-admin';
+import { getAdminDb } from '@/lib/firebase-admin';
 import type { Project, Track, BlogPost, Testimonial } from '@/types';
 import { TestimonialFormDialog } from '@/components/testimonial-form-dialog';
 import { TestimonialCard } from '@/components/testimonial-card';
 
 
 async function getLatestData() {
-    // If the admin SDK isn't configured, return empty arrays to avoid crashing the build.
+    const db = getAdminDb();
     if (!db) {
         return { latestProjects: [], latestPosts: [], latestTrack: null, latestTestimonials: [] };
     }
@@ -62,7 +62,7 @@ async function getLatestData() {
 
         return { latestProjects, latestPosts, latestTrack, latestTestimonials };
     } catch(error) {
-        console.error("Could not fetch latest data, likely due to missing Firebase Admin credentials:", error);
+        console.error("Could not fetch latest data:", error);
         // Return empty arrays to allow the page to render without crashing.
         return { latestProjects: [], latestPosts: [], latestTrack: null, latestTestimonials: [] };
     }

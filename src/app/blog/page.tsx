@@ -2,11 +2,11 @@
 
 import { BlogCard } from '@/components/blog-card';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
-import db from '@/lib/firebase-admin';
+import { getAdminDb } from '@/lib/firebase-admin';
 import type { BlogPost } from '@/types';
 
 async function getBlogPosts(): Promise<BlogPost[]> {
-    // If the admin SDK isn't configured, return an empty array to avoid crashing.
+    const db = getAdminDb();
     if (!db) {
         return [];
     }
@@ -24,7 +24,7 @@ async function getBlogPosts(): Promise<BlogPost[]> {
             } as BlogPost;
         });
     } catch (error) {
-        console.error("Could not fetch blog posts, likely due to missing Firebase Admin credentials:", error);
+        console.error("Could not fetch blog posts:", error);
         return [];
     }
 }

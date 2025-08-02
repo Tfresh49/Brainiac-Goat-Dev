@@ -5,13 +5,13 @@ import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Heart, Eye, MessageCircle, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
-import { collection, getDocs, query, where, limit, getDoc, doc } from 'firebase/firestore';
-import db from '@/lib/firebase-admin';
+import { collection, getDocs, query, where, limit } from 'firebase/firestore';
+import { getAdminDb } from '@/lib/firebase-admin';
 import type { BlogPost } from '@/types';
 
 // This function is required by Next.js to determine which dynamic routes to pre-render.
 export async function generateStaticParams() {
-  // If the admin SDK isn't configured, return an empty array to avoid crashing.
+  const db = getAdminDb();
   if (!db) {
     return [];
   }
@@ -23,13 +23,13 @@ export async function generateStaticParams() {
       slug: post.slug,
     }));
   } catch(error) {
-    console.error("Failed to generate static params for blog posts, likely due to missing Firebase Admin credentials:", error);
+    console.error("Failed to generate static params for blog posts:", error);
     return [];
   }
 }
 
 async function getPost(slug: string): Promise<BlogPost | null> {
-    // If the admin SDK isn't configured, return null to avoid crashing.
+    const db = getAdminDb();
     if (!db) {
         return null;
     }
