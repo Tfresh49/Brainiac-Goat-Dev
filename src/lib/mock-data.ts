@@ -1,3 +1,4 @@
+
 import type { Project, BlogPost, Track, Testimonial, Inquiry } from '@/types';
 
 export const mockProjects: Project[] = [
@@ -33,12 +34,69 @@ export const mockBlogPosts: BlogPost[] = [
         slug: 'mastering-generative-ai-in-nextjs',
         title: 'Mastering Generative AI in Next.js with Genkit',
         excerpt: 'A deep dive into integrating Google\'s Genkit to build powerful, AI-driven features in modern web applications. From chatbots to image generation, we cover it all.',
-        content: 'Full markdown content here...',
+        content: `
+## The Power of AI in Modern Web Apps
+Generative AI is transforming the web. In this post, we'll explore how to harness Google's Genkit to build powerful AI features directly into a Next.js application.
+
+### What is Genkit?
+Genkit is a framework from Firebase that simplifies the development of AI-powered features. It provides a structured way to define prompts, manage models, and integrate AI flows into your server-side logic.
+
+\`\`\`typescript
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const MyPrompt = ai.definePrompt({
+  name: 'myPrompt',
+  input: {schema: z.string()},
+  output: {schema: z.string()},
+  prompt: 'Answer this question: {{{prompt}}}',
+});
+\`\`\`
+
+The code above shows a simple Genkit prompt definition. It specifies the input and output schemas and provides the core prompt text.
+
+![An illustration of a robot thinking](https://placehold.co/800x400.png "data-ai-hint=robot thinking")
+
+### Integrating with Server Components
+The real magic happens when you combine Genkit with Next.js Server Components. You can call AI flows directly from your page components, allowing for dynamic, server-rendered AI content.
+
+- Pre-render AI content on the server for faster load times.
+- Securely manage API keys and prompts on the backend.
+- Create complex flows that combine multiple AI models or tools.
+
+This approach provides a seamless experience for the user while keeping the complex logic on the server.
+        `,
         image: 'https://i.ibb.co/sKxT1F1/domenico-loia-h-GV2-Tf-Oh0ns-unsplash.jpg',
         imageHint: 'ai robot illustration',
         publishedAt: new Date(2023, 11, 5).toISOString(),
         tags: ['AI', 'Genkit', 'Next.js', 'Web Development'],
         stats: { likes: 500, views: 8000, comments: 22 },
+        allowComments: true
+    },
+    {
+        id: '2',
+        slug: 'the-art-of-sound-design',
+        title: 'The Art of Sound Design in Music Production',
+        excerpt: 'Exploring the creative process behind crafting unique sounds and textures that make a track stand out. From synthesizers to found sounds, let\'s get creative.',
+        content: 'Full markdown content for sound design blog post...',
+        image: 'https://placehold.co/600x400.png',
+        imageHint: 'music production gear',
+        publishedAt: new Date(2023, 10, 2).toISOString(),
+        tags: ['Music Production', 'Sound Design', 'Creative'],
+        stats: { likes: 780, views: 12000, comments: 45 },
+        allowComments: true
+    },
+    {
+        id: '3',
+        slug: 'why-i-chose-tailwind-css',
+        title: 'Why I Chose Tailwind CSS for My Portfolio',
+        excerpt: 'A look into the pros and cons of utility-first CSS and why it was the right choice for building a flexible and maintainable design system for this site.',
+        content: 'Full markdown content for Tailwind CSS blog post...',
+        image: 'https://placehold.co/600x400.png',
+        imageHint: 'css code',
+        publishedAt: new Date(2023, 9, 15).toISOString(),
+        tags: ['Web Development', 'CSS', 'TailwindCSS', 'Next.js'],
+        stats: { likes: 450, views: 6500, comments: 18 },
         allowComments: true
     },
 ];

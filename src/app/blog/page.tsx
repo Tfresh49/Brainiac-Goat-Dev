@@ -1,9 +1,11 @@
 
 import { BlogCard } from '@/components/blog-card';
 import type { BlogPost } from '@/types';
+import { mockBlogPosts } from '@/lib/mock-data';
 
 async function getBlogPosts(): Promise<BlogPost[]> {
-    return [];
+    // In the future, this will fetch from a database.
+    return mockBlogPosts;
 }
 
 export default async function BlogPage() {

@@ -2,38 +2,77 @@
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { Heart, Eye, MessageCircle, Calendar } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Heart, Eye, MessageCircle, Calendar, Send } from 'lucide-react';
 import { format } from 'date-fns';
 import type { BlogPost } from '@/types';
+import { mockBlogPosts } from '@/lib/mock-data';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BlogCard } from '@/components/blog-card';
+import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 
 // This function is required by Next.js to determine which dynamic routes to pre-render.
 export async function generateStaticParams() {
-    return [];
+    const posts = await getPosts();
+    return posts.map((post) => ({
+        slug: post.slug,
+    }));
+}
+
+// Helper to get all posts
+async function getPosts(): Promise<BlogPost[]> {
+    return mockBlogPosts;
 }
 
 async function getPost(slug: string): Promise<BlogPost | null> {
-    return null;
+    const posts = await getPosts();
+    const post = posts.find((p) => p.slug === slug);
+    return post || null;
+}
+
+async function getRelatedPosts(currentPost: BlogPost): Promise<BlogPost[]> {
+    const allPosts = await getPosts();
+    return allPosts.filter(post => 
+        post.id !== currentPost.id && 
+        post.tags.some(tag => currentPost.tags.includes(tag))
+    ).slice(0, 2); // Get up to 2 related posts
 }
 
 
-// Helper component to render simple markdown-like content
 const SimpleMarkdown = ({ content }: { content: string }) => {
   if (!content) return null;
-  const blocks = content.trim().split(/(\n```(?:[a-z]+)?\n[\s\S]*?\n```\n)/g);
+  const blocks = content.split(/(\n!\[.*?\]\(.*?\)\n|\n```(?:[a-z]+)?\n[\s\S]*?\n```\n)/g);
 
   return (
     <div>
       {blocks.map((block, index) => {
         if (!block) return null;
+
+        // Handle image blocks
+        if (block.startsWith('\n![')) {
+            const match = block.match(/!\[(.*?)\]\((.*?)( "data-ai-hint=(.*?)")?\)/);
+            if (match) {
+                const [, alt, src, , hint] = match;
+                return (
+                    <div key={index} className="my-8">
+                        <Image src={src} alt={alt} width={800} height={400} className="rounded-lg mx-auto" data-ai-hint={hint} />
+                    </div>
+                );
+            }
+        }
+        
+        // Handle code blocks
         if (block.startsWith('\n```')) {
           const code = block.replace(/(\n```(?:[a-z]+)?\n|\n```\n)/g, '');
           return (
-            <pre key={index} className="bg-muted/50 p-4 rounded-md my-6 overflow-x-auto">
+            <pre key={index} className="bg-muted p-4 rounded-md my-6 overflow-x-auto">
               <code className="font-code text-sm text-foreground">{code.trim()}</code>
             </pre>
           );
         }
-
+        
+        // Handle text blocks
         return block.split('\n').map((line, lineIndex) => {
           line = line.trim();
           if (line === '') return null;
@@ -67,6 +106,8 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
   if (!post) {
     notFound();
   }
+  
+  const relatedPosts = await getRelatedPosts(post);
 
   return (
     <div className="container mx-auto px-4 py-8 md:py-16 max-w-4xl">
@@ -82,6 +123,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
           <h1 className="font-headline text-4xl md:text-6xl font-bold text-primary mb-4">
             {post.title}
           </h1>
+           <p className="text-xl text-muted-foreground mb-6">{post.excerpt}</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-muted-foreground">
              <div className="flex items-center gap-2">
                 <Calendar className="h-5 w-5" />
@@ -124,6 +166,29 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
         </div>
 
       </article>
+
+      <section className="mt-16 pt-12 border-t">
+        <h2 className="text-3xl font-headline font-bold mb-8 text-primary">Leave a Comment</h2>
+        <Card>
+            <CardContent className="p-6">
+                 <div className="text-center text-muted-foreground">
+                    <p>Comment functionality will be added soon!</p>
+                </div>
+            </CardContent>
+        </Card>
+      </section>
+
+      {relatedPosts.length > 0 && (
+          <section className="mt-16 pt-12 border-t">
+             <h2 className="text-3xl font-headline font-bold mb-8 text-primary">Related Articles</h2>
+             <div className="grid md:grid-cols-2 gap-8">
+                {relatedPosts.map(relatedPost => (
+                    <BlogCard key={relatedPost.id} post={relatedPost} />
+                ))}
+             </div>
+          </section>
+      )}
+
     </div>
   );
 }
