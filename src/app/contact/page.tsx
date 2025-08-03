@@ -1,3 +1,4 @@
+
 import { ContactForm } from '@/components/contact-form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Mail, Phone, MapPin } from 'lucide-react';
@@ -22,15 +23,11 @@ export default function ContactPage() {
             <div className="space-y-4">
                 <div className="flex items-center gap-4">
                     <Mail className="h-6 w-6 text-primary"/>
-                    <a href="mailto:hello@tfresh.dev" className="hover:text-primary transition-colors">hello@tfresh.dev</a>
-                </div>
-                <div className="flex items-center gap-4">
-                    <Phone className="h-6 w-6 text-primary"/>
-                    <span>(555) 123-4567</span>
+                    <a href="mailto:brainiacgoatdev@gmail.com" className="hover:text-primary transition-colors">brainiacgoatdev@gmail.com</a>
                 </div>
                 <div className="flex items-start gap-4">
                     <MapPin className="h-6 w-6 text-primary mt-1"/>
-                    <span>Creative Studio<br/>123 Innovation Drive<br/>Tech City, 10101</span>
+                    <span>Creative Studio<br/>Lagos, Nigeria</span>
                 </div>
             </div>
         </div>
