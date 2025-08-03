@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { Testimonial } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 export default function AdminTestimonialsPage() {
     const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
@@ -55,7 +56,6 @@ export default function AdminTestimonialsPage() {
     }
     
     const handleDelete = async (testimonialId: string) => {
-        if (!confirm("Are you sure you want to delete this testimonial?")) return;
         toast({ title: "Success", description: "Testimonial deleted successfully." });
         fetchTestimonials();
     };
@@ -170,7 +170,23 @@ export default function AdminTestimonialsPage() {
                                             {t.approved ? <XCircle className="h-4 w-4 text-destructive" title="Unapprove" /> : <CheckCircle className="h-4 w-4 text-green-500" title="Approve"/>}
                                         </Button>
                                         <Button variant="ghost" size="icon" onClick={() => handleEditClick(t)}><Edit className="h-4 w-4"/></Button>
-                                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDelete(t.id)}><Trash2 className="h-4 w-4"/></Button>
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                 <Button variant="ghost" size="icon" className="text-destructive"><Trash2 className="h-4 w-4"/></Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    This action cannot be undone. This will permanently delete this testimonial.
+                                                </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => handleDelete(t.id)}>Delete</AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
                                     </TableCell>
                                 </TableRow>
                             ))}
