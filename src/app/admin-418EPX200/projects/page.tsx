@@ -15,6 +15,7 @@ import type { Project } from "@/types";
 import { uploadImage } from "@/lib/imgbb";
 import Link from "next/link";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { mockProjects } from "@/lib/mock-data";
 
 export default function AdminProjectsPage() {
     const [projects, setProjects] = useState<Project[]>([]);
@@ -36,7 +37,7 @@ export default function AdminProjectsPage() {
     const fetchProjects = async () => {
         setIsLoading(true);
         // Mock data fetching
-        setProjects([]);
+        setProjects(mockProjects);
         setIsLoading(false);
     };
 
@@ -65,8 +66,9 @@ export default function AdminProjectsPage() {
     }
     
     const handleDelete = async (projectId: string) => {
+        // Mock deletion
+        setProjects(prev => prev.filter(p => p.id !== projectId));
         toast({ title: "Success", description: "Project deleted successfully." });
-        fetchProjects(); // Refresh list
     };
     
     const handleSubmit = async (e: React.FormEvent) => {
@@ -78,11 +80,39 @@ export default function AdminProjectsPage() {
         
         setIsSubmitting(true);
         
-        // Mock submission
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        let imageUrl = editingProject?.image || "https://placehold.co/600x400.png";
+        if (imageFile) {
+            const uploadedUrl = await uploadImage(imageFile);
+            if (uploadedUrl) {
+                imageUrl = uploadedUrl;
+            } else {
+                 toast({ title: "Upload Error", description: "Failed to upload image. Using placeholder.", variant: 'destructive'});
+            }
+        }
         
-        toast({ title: "Success", description: "Project saved successfully (mock)." });
+        const projectData: Project = {
+            id: editingProject ? editingProject.id : new Date().toISOString(),
+            title,
+            description,
+            livePreviewUrl: liveUrl,
+            githubUrl,
+            tags: tags.split(',').map(tag => tag.trim()),
+            image: imageUrl,
+            imageHint: 'project screenshot',
+            stats: editingProject?.stats || { likes: 0, views: 0, comments: 0 },
+            createdAt: editingProject?.createdAt || new Date().toISOString(),
+        };
 
+        if (editingProject) {
+            // Mock update
+            setProjects(prev => prev.map(p => p.id === editingProject.id ? projectData : p));
+            toast({ title: "Success", description: "Project updated successfully." });
+        } else {
+            // Mock creation
+            setProjects(prev => [projectData, ...prev]);
+            toast({ title: "Success", description: "Project created successfully." });
+        }
+        
         fetchProjects();
         setOpen(false);
         resetForm();

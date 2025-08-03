@@ -10,13 +10,15 @@ import { MusicPlayer } from '@/components/music-player';
 import type { Project, Track, BlogPost, Testimonial } from '@/types';
 import { TestimonialFormDialog } from '@/components/testimonial-form-dialog';
 import { TestimonialCard } from '@/components/testimonial-card';
+import { mockProjects, mockBlogPosts, mockTracks, mockTestimonials } from '@/lib/mock-data';
 
 
 async function getLatestData() {
-    const latestProjects: Project[] = [];
-    const latestPosts: BlogPost[] = [];
-    const latestTrack: Track | null = null;
-    const latestTestimonials: Testimonial[] = [];
+    // Mock data fetching
+    const latestProjects: Project[] = mockProjects.slice(0, 2);
+    const latestPosts: BlogPost[] = mockBlogPosts.slice(0, 2);
+    const latestTrack: Track | null = mockTracks.length > 0 ? mockTracks[0] : null;
+    const latestTestimonials: Testimonial[] = mockTestimonials.filter(t => t.approved).slice(0, 3);
 
     return { latestProjects, latestPosts, latestTrack, latestTestimonials };
 }

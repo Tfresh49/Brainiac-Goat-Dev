@@ -23,6 +23,7 @@ export type Project = {
     views: number;
     comments: number;
   };
+  createdAt: string; 
 };
 
 export type Track = {
@@ -46,7 +47,7 @@ export type BlogPost = {
   content: string;
   image: string;
   imageHint: string;
-  publishedAt: string; // Should always be a string for serialization
+  publishedAt: string;
   tags: string[];
   stats: {
     likes: number;
@@ -61,10 +62,7 @@ export type Inquiry = {
     name: string;
     email: string;
     message: string;
-    receivedAt: {
-      seconds: number;
-      nanoseconds: number;
-    } | any;
+    receivedAt: any;
     status: 'New' | 'Read' | 'Archived';
     category: string;
 };
@@ -81,5 +79,5 @@ export type Testimonial = {
   role: string;
   message: string;
   approved: boolean;
-  createdAt: string | any; // Allow string for serializability
+  createdAt: string | any;
 };

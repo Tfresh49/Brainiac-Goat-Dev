@@ -1,9 +1,11 @@
 
 import { ProjectCard } from '@/components/project-card';
 import type { Project } from '@/types';
+import { mockProjects } from '@/lib/mock-data';
 
 async function getProjects(): Promise<Project[]> {
-    return [];
+    // Mock data fetching
+    return mockProjects;
 }
 
 
