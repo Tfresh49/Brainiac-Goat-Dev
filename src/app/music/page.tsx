@@ -2,9 +2,10 @@
 import { MusicPlayer } from '@/components/music-player';
 import { Card, CardContent } from '@/components/ui/card';
 import type { Track } from '@/types';
+import { mockTracks } from '@/lib/mock-data';
 
 async function getTracks(): Promise<Track[]> {
-    return [];
+    return mockTracks;
 }
 
 

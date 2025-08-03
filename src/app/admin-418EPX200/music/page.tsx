@@ -66,10 +66,19 @@ export default function AdminMusicPage() {
 
     const handleSubmit = async(e: React.FormEvent) => {
         e.preventDefault();
-        if (!title || !artist || (!audioFile && !editingTrack)) {
+        if (!title || !artist) {
             toast({
                 title: "Validation Error",
                 description: "Please fill all required fields.",
+                variant: 'destructive'
+            });
+            return;
+        }
+
+        if (!editingTrack && (!audioFile || !coverFile)) {
+             toast({
+                title: "Validation Error",
+                description: "Cover art and audio file are required for new tracks.",
                 variant: 'destructive'
             });
             return;
@@ -97,7 +106,7 @@ export default function AdminMusicPage() {
         div >
         <
         CardTitle > Music < /CardTitle> <
-        CardDescription > Upload and manage your music tracks. < /CardDescription> <
+        CardDescription > Upload and manage your music tracks. Note: file uploads are currently disabled. < /CardDescription> <
         /div> <
         div className = "flex items-center gap-4" >
         <
@@ -189,7 +198,7 @@ export default function AdminMusicPage() {
         onChange = {
             e => setCoverFile(e.target.files ? e.target.files[0] : null)
         }
-        className = "col-span-3" / >
+        className = "col-span-3" disabled / >
         <
         /div> <
         div className = "grid grid-cols-4 items-center gap-4" >
@@ -204,7 +213,7 @@ export default function AdminMusicPage() {
         onChange = {
             e => setAudioFile(e.target.files ? e.target.files[0] : null)
         }
-        className = "col-span-3" / >
+        className = "col-span-3" disabled / >
         <
         /div> {
             editingTrack?.audioSrc && !audioFile && < div className = "text-right col-span-4 text-sm text-muted-foreground" > Current audio file will be kept. < /div>} {
