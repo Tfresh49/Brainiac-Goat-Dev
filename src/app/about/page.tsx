@@ -120,11 +120,4 @@ export default function AboutPage() {
                  <div className="text-center py-16 text-muted-foreground">
                     <p>Search, layout toggle, and video gallery coming soon!</p>
                  </div>
-              </TabsContent>
-            </CardContent>
-          </Tabs>
-        </div>
-      </Card>
-    </div>
-  );
-}
+              
