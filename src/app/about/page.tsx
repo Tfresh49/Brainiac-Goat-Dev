@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { User, Image as ImageIcon, Code, Music, Rss, Handshake, Mail } from 'lucide-react';
+import { User, Image as ImageIcon, Video, Music } from 'lucide-react';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 
@@ -96,51 +96,29 @@ export default function AboutPage() {
         </div>
 
         <div className="mt-6">
-          <Tabs defaultValue="main" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 md:grid-cols-6 h-auto">
-              <TabsTrigger value="main"><Rss className="w-4 h-4 mr-2"/>Main</TabsTrigger>
+          <Tabs defaultValue="gallery" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 h-auto">
               <TabsTrigger value="gallery"><ImageIcon className="w-4 h-4 mr-2"/>Gallery</TabsTrigger>
-              <TabsTrigger value="projects"><Code className="w-4 h-4 mr-2"/>Projects</TabsTrigger>
-              <TabsTrigger value="blogs"><Rss className="w-4 h-4 mr-2"/>Blogs</TabsTrigger>
               <TabsTrigger value="music"><Music className="w-4 h-4 mr-2"/>Music</TabsTrigger>
-              <TabsTrigger value="sponsors"><Handshake className="w-4 h-4 mr-2"/>Sponsors</TabsTrigger>
+              <TabsTrigger value="videos"><Video className="w-4 h-4 mr-2"/>Videos</TabsTrigger>
             </TabsList>
             <CardContent className="py-8 px-4 md:px-6">
-              <TabsContent value="main">
-                <h2 className="text-2xl font-headline font-bold mb-4">Recent Activity</h2>
-                <div className="text-center py-16 text-muted-foreground">
-                  <p>No recent activity to show.</p>
-                  <p className="text-sm">Check back later for updates!</p>
-                </div>
-              </TabsContent>
                <TabsContent value="gallery">
                 <h2 className="text-2xl font-headline font-bold mb-4">Gallery</h2>
                  <div className="text-center py-16 text-muted-foreground">
-                    <p>The gallery is currently empty.</p>
-                 </div>
-              </TabsContent>
-              <TabsContent value="projects">
-                 <h2 className="text-2xl font-headline font-bold mb-4">Projects</h2>
-                 <div className="text-center py-16 text-muted-foreground">
-                    <p>No projects to display at the moment.</p>
-                 </div>
-              </TabsContent>
-              <TabsContent value="blogs">
-                 <h2 className="text-2xl font-headline font-bold mb-4">Blogs</h2>
-                 <div className="text-center py-16 text-muted-foreground">
-                    <p>No blog posts have been published yet.</p>
+                    <p>Search, layout toggle, and image grid coming soon!</p>
                  </div>
               </TabsContent>
               <TabsContent value="music">
                  <h2 className="text-2xl font-headline font-bold mb-4">Music</h2>
                  <div className="text-center py-16 text-muted-foreground">
-                    <p>No music tracks available right now.</p>
+                    <p>Search, layout toggle, and music player coming soon!</p>
                  </div>
               </TabsContent>
-              <TabsContent value="sponsors">
-                 <h2 className="text-2xl font-headline font-bold mb-4">Sponsors</h2>
+              <TabsContent value="videos">
+                 <h2 className="text-2xl font-headline font-bold mb-4">Videos</h2>
                  <div className="text-center py-16 text-muted-foreground">
-                    <p>No sponsors to feature at this time.</p>
+                    <p>Search, layout toggle, and video gallery coming soon!</p>
                  </div>
               </TabsContent>
             </CardContent>
