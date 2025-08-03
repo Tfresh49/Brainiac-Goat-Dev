@@ -6,9 +6,11 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { User, Image as ImageIcon, Video, Music } from 'lucide-react';
+import { User, Image as ImageIcon, Video, Music, Search, LayoutGrid, List } from 'lucide-react';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 
 export default function AboutPage() {
@@ -16,6 +18,11 @@ export default function AboutPage() {
   const [isFollowing, setIsFollowing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const [activeLayouts, setActiveLayouts] = useState({
+      gallery: 'grid',
+      music: 'grid',
+      videos: 'grid',
+  });
 
   // Check local storage for follow status
   useEffect(() => {
@@ -46,6 +53,33 @@ export default function AboutPage() {
     }
     setIsLoading(false);
   };
+  
+  const setLayout = (tab: 'gallery' | 'music' | 'videos', layout: 'grid' | 'list') => {
+      setActiveLayouts(prev => ({...prev, [tab]: layout}));
+  }
+
+  const renderTabContent = (tabName: 'gallery' | 'music' | 'videos', title: string, placeholder: string) => (
+       <>
+        <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+            <h2 className="text-2xl font-headline font-bold">{title}</h2>
+            <div className="flex items-center gap-2 w-full md:w-auto">
+                <div className="relative w-full md:w-64">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input placeholder={`Search ${title}...`} className="pl-10" />
+                </div>
+                <Button variant={activeLayouts[tabName] === 'grid' ? 'secondary' : 'ghost'} size="icon" onClick={() => setLayout(tabName, 'grid')}>
+                    <LayoutGrid className="h-4 w-4" />
+                </Button>
+                <Button variant={activeLayouts[tabName] === 'list' ? 'secondary' : 'ghost'} size="icon" onClick={() => setLayout(tabName, 'list')}>
+                    <List className="h-4 w-4" />
+                </Button>
+            </div>
+        </div>
+        <div className="text-center py-16 text-muted-foreground border-2 border-dashed rounded-lg">
+            <p>{placeholder}</p>
+        </div>
+       </>
+  );
 
 
   return (
@@ -104,22 +138,13 @@ export default function AboutPage() {
             </TabsList>
             <CardContent className="py-8 px-4 md:px-6">
                <TabsContent value="gallery">
-                <h2 className="text-2xl font-headline font-bold mb-4">Gallery</h2>
-                 <div className="text-center py-16 text-muted-foreground">
-                    <p>Search, layout toggle, and image grid coming soon!</p>
-                 </div>
+                 {renderTabContent('gallery', 'Gallery', 'Image gallery grid coming soon!')}
               </TabsContent>
               <TabsContent value="music">
-                 <h2 className="text-2xl font-headline font-bold mb-4">Music</h2>
-                 <div className="text-center py-16 text-muted-foreground">
-                    <p>Search, layout toggle, and music player coming soon!</p>
-                 </div>
+                 {renderTabContent('music', 'Music', 'Music player grid coming soon!')}
               </TabsContent>
               <TabsContent value="videos">
-                 <h2 className="text-2xl font-headline font-bold mb-4">Videos</h2>
-                 <div className="text-center py-16 text-muted-foreground">
-                    <p>Search, layout toggle, and video gallery coming soon!</p>
-                 </div>
+                 {renderTabContent('videos', 'Videos', 'Video gallery grid coming soon!')}
               </TabsContent>
             </CardContent>
           </Tabs>
