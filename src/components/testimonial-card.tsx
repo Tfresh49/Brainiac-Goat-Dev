@@ -5,14 +5,16 @@ import type { Testimonial } from '@/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { User } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface TestimonialCardProps {
   testimonial: Testimonial;
+  className?: string;
 }
 
-export function TestimonialCard({ testimonial }: TestimonialCardProps) {
+export function TestimonialCard({ testimonial, className }: TestimonialCardProps) {
   return (
-    <Card className="flex flex-col h-full bg-card/80 backdrop-blur-sm p-6">
+    <Card className={cn("flex flex-col h-full bg-card/80 backdrop-blur-sm p-6", className)}>
        <CardContent className="flex-grow p-0">
          <p className="text-muted-foreground leading-relaxed">"{testimonial.message}"</p>
       </CardContent>

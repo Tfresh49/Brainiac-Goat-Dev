@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -5,12 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Bot, User, Send } from 'lucide-react';
+import { Bot, User, Send, Mail } from 'lucide-react';
 import { aiPersonaChatbot, AiPersonaChatbotInput } from '@/ai/flows/ai-persona-chatbot';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { Skeleton } from './ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import Link from 'next/link';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -24,6 +26,7 @@ export function Chatbot() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [mode, setMode] = useState<ChatMode>('Ask Anything');
+  const [isOpen, setIsOpen] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -66,7 +69,7 @@ export function Chatbot() {
   };
 
   return (
-    <Sheet>
+    <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
         <Button
           className="fixed bottom-20 right-4 md:bottom-6 md:right-6 h-16 w-16 rounded-full shadow-lg flex items-center justify-center"
@@ -136,7 +139,7 @@ export function Chatbot() {
         </ScrollArea>
         <SheetFooter className="p-4 border-t bg-background">
             <div className="space-y-4 w-full">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                     <span className='text-sm font-medium'>Mode:</span>
                     <Select value={mode} onValueChange={(v) => setMode(v as ChatMode)}>
                         <SelectTrigger className="w-[180px]">
@@ -149,6 +152,11 @@ export function Chatbot() {
                             <SelectItem value="Music Rec">Music Rec</SelectItem>
                         </SelectContent>
                     </Select>
+                    <Button variant="outline" asChild onClick={() => setIsOpen(false)}>
+                        <Link href="/contact">
+                            <Mail className="mr-2 h-4 w-4"/> Get in Touch
+                        </Link>
+                    </Button>
                 </div>
                 <form onSubmit={handleSubmit} className="relative">
                     <Input

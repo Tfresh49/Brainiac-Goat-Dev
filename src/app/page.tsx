@@ -9,8 +9,8 @@ import { BlogCard } from '@/components/blog-card';
 import { MusicPlayer } from '@/components/music-player';
 import type { Project, Track, BlogPost, Testimonial } from '@/types';
 import { TestimonialFormDialog } from '@/components/testimonial-form-dialog';
-import { TestimonialCard } from '@/components/testimonial-card';
 import { mockProjects, mockBlogPosts, mockTracks, mockTestimonials } from '@/lib/mock-data';
+import { TestimonialsCarousel } from '@/components/testimonials-carousel';
 
 
 async function getLatestData() {
@@ -115,11 +115,7 @@ export default async function Home() {
               </div>
               
               {latestTestimonials.length > 0 ? (
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {latestTestimonials.map((testimonial) => (
-                        <TestimonialCard key={testimonial.id} testimonial={testimonial} />
-                    ))}
-                </div>
+                <TestimonialsCarousel testimonials={latestTestimonials} />
                 ) : (
                 <div className="text-center py-16 text-muted-foreground bg-card rounded-lg">
                     <p>No testimonials yet. Be the first to leave one!</p>

@@ -69,7 +69,7 @@ export default function AboutPage() {
                   <User className="w-16 h-16" />
                 </AvatarFallback>
               </Avatar>
-              <div className="absolute top-0 right-0 w-8 h-8 bg-green-500 border-4 border-background rounded-full" title="Story Available"></div>
+              <div className="absolute top-0 right-0 w-8 h-8 bg-green-500 border-4 border-background rounded-full animate-pulse" title="Story Available"></div>
             </div>
             <div className="flex-grow text-center md:text-left pt-4 md:pb-4">
               <h1 className="text-3xl md:text-4xl font-bold font-headline">Testimony Fresh 'Tfresh'</h1>
