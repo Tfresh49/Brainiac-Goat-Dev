@@ -50,7 +50,7 @@ export type BlogPost = {
   imageHint: string;
   publishedAt: string;
   tags: string[];
-   status: 'published' | 'draft';
+   status?: 'published' | 'draft';
   stats: {
     likes: number;
     views: number;
