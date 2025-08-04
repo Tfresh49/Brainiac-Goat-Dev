@@ -11,6 +11,7 @@ export const mockProjects: Project[] = [
         livePreviewUrl: 'https://example.com/ai-visualizer',
         githubUrl: 'https://github.com/Tfresh/ai-visualizer',
         tags: ['Next.js', 'WebGL', 'AI', 'Python', 'GAN'],
+        price: 499,
         stats: { likes: 1200, views: 15000, comments: 45 },
         createdAt: new Date(2023, 10, 15).toISOString(),
     },

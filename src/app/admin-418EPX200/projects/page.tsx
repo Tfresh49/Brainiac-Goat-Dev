@@ -31,6 +31,7 @@ export default function AdminProjectsPage() {
     const [liveUrl, setLiveUrl] = useState('');
     const [githubUrl, setGithubUrl] = useState('');
     const [tags, setTags] = useState('');
+    const [price, setPrice] = useState('');
     const [editingProject, setEditingProject] = useState<Project | null>(null);
 
 
@@ -51,6 +52,7 @@ export default function AdminProjectsPage() {
         setLiveUrl('');
         setGithubUrl('');
         setTags('');
+        setPrice('');
         setImageFile(null);
         setEditingProject(null);
     };
@@ -62,6 +64,7 @@ export default function AdminProjectsPage() {
         setLiveUrl(project.livePreviewUrl);
         setGithubUrl(project.githubUrl);
         setTags(project.tags.join(', '));
+        setPrice(project.price ? String(project.price) : '');
         setOpen(true);
     }
     
@@ -97,6 +100,7 @@ export default function AdminProjectsPage() {
             livePreviewUrl: liveUrl,
             githubUrl,
             tags: tags.split(',').map(tag => tag.trim()),
+            price: price ? parseFloat(price) : undefined,
             image: imageUrl,
             imageHint: 'project screenshot',
             stats: editingProject?.stats || { likes: 0, views: 0, comments: 0 },
@@ -174,6 +178,10 @@ export default function AdminProjectsPage() {
                                         <Label htmlFor="githubUrl" className="text-right">GitHub URL</Label>
                                         <Input id="githubUrl" value={githubUrl} onChange={e => setGithubUrl(e.target.value)} className="col-span-3" />
                                     </div>
+                                     <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="price" className="text-right">Price ($)</Label>
+                                        <Input id="price" type="number" placeholder="e.g., 499 (optional)" value={price} onChange={e => setPrice(e.target.value)} className="col-span-3" />
+                                    </div>
                                 </div>
                                 <DialogFooter>
                                     <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
@@ -193,6 +201,7 @@ export default function AdminProjectsPage() {
                             <TableRow>
                                 <TableHead>Title</TableHead>
                                 <TableHead>Tags</TableHead>
+                                <TableHead>Price</TableHead>
                                 <TableHead className="text-right">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -201,6 +210,7 @@ export default function AdminProjectsPage() {
                                 <TableRow key={project.id}>
                                     <TableCell className="font-medium">{project.title}</TableCell>
                                     <TableCell>{project.tags.join(', ')}</TableCell>
+                                    <TableCell>{project.price ? `$${project.price}`: 'Free'}</TableCell>
                                     <TableCell className="text-right">
                                         <Button variant="ghost" size="icon" onClick={() => handleEditClick(project)}><Edit className="h-4 w-4"/></Button>
                                         <AlertDialog>
