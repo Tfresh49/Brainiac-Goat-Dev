@@ -1,3 +1,4 @@
+
 import type { icons } from 'lucide-react';
 
 export type NavItem = {
@@ -49,6 +50,7 @@ export type BlogPost = {
   imageHint: string;
   publishedAt: string;
   tags: string[];
+   status: 'published' | 'draft';
   stats: {
     likes: number;
     views: number;

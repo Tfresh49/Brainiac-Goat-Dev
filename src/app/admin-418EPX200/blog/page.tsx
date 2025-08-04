@@ -2,39 +2,29 @@
 'use client';
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { PlusCircle, Edit, Trash2, ArrowLeft } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import type { BlogPost } from "@/types";
 import { format } from "date-fns";
-import { uploadImage } from "@/lib/imgbb";
-import Link from "next/link";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { MarkdownEditor } from "@/components/markdown-editor";
+import { Badge } from "@/components/ui/badge";
+
+type PostStatus = "published" | "draft";
 
 export default function AdminBlogPage() {
     const [posts, setPosts] = useState<BlogPost[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [open, setOpen] = useState(false);
     const { toast } = useToast();
-
-    // Form state
-    const [title, setTitle] = useState('');
-    const [excerpt, setExcerpt] = useState('');
-    const [content, setContent] = useState('');
-    const [imageFile, setImageFile] = useState<File | null>(null);
-    const [tags, setTags] = useState('');
-    const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
+    const [activeTab, setActiveTab] = useState<PostStatus>("published");
 
     const fetchPosts = async () => {
         setIsLoading(true);
-        // Mock data fetching
+        // Mock data fetching - will eventually fetch based on status
         setPosts([]);
         setIsLoading(false);
     };
@@ -43,50 +33,12 @@ export default function AdminBlogPage() {
         fetchPosts();
     }, []);
 
-    const resetForm = () => {
-        setTitle('');
-        setExcerpt('');
-        setContent('');
-        setTags('');
-        setImageFile(null);
-        setEditingPost(null);
-    };
-
-    const handleEditClick = (post: BlogPost) => {
-        setEditingPost(post);
-        setTitle(post.title);
-        setExcerpt(post.excerpt);
-        setContent(post.content);
-        setTags(post.tags.join(', '));
-        setOpen(true);
-    }
-    
     const handleDelete = async (postId: string) => {
         toast({ title: "Success", description: "Blog post deleted successfully." });
         fetchPosts(); // Refresh list
     };
-    
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!title || !content || !excerpt) {
-            toast({ title: "Validation Error", description: "Please fill in all required fields.", variant: 'destructive'});
-            return;
-        }
-        
-        setIsSubmitting(true);
-        
-        // Mock submission
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
-        toast({ title: "Success", description: "Post saved successfully (mock)." });
 
-        fetchPosts();
-        setOpen(false);
-        resetForm();
-
-        setIsSubmitting(false);
-    };
-
+    const filteredPosts = posts.filter(p => activeTab === 'published' ? p.status === 'published' : p.status === 'draft');
 
     return (
         <Card>
@@ -102,103 +54,91 @@ export default function AdminBlogPage() {
                             Back to Dashboard
                         </Link>
                     </Button>
-                    <Dialog open={open} onOpenChange={(isOpen) => { setOpen(isOpen); if (!isOpen) resetForm(); }}>
-                        <DialogTrigger asChild>
-                            <Button>
-                                <PlusCircle className="mr-2 h-4 w-4"/>
-                                New Post
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
-                            <form onSubmit={handleSubmit} className="flex flex-col h-full">
-                                <DialogHeader>
-                                    <DialogTitle>{editingPost ? 'Edit Blog Post' : 'Create New Blog Post'}</DialogTitle>
-                                    <DialogDescription>
-                                        Fill out the details for your blog post.
-                                    </DialogDescription>
-                                </DialogHeader>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="title">Title</Label>
-                                        <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="tags">Tags</Label>
-                                        <Input id="tags" placeholder="react, nextjs, music" value={tags} onChange={(e) => setTags(e.target.value)} />
-                                    </div>
-                                     <div className="md:col-span-2 space-y-2">
-                                        <Label htmlFor="excerpt">Excerpt</Label>
-                                        <Input id="excerpt" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="image">Cover Image</Label>
-                                        <Input id="image" type="file" onChange={(e) => setImageFile(e.target.files ? e.target.files[0] : null)} />
-                                        {editingPost?.image && <div className="text-sm text-muted-foreground">Current image will be kept if no new one is uploaded.</div>}
-                                    </div>
-                                </div>
-                                <div className="flex-grow flex flex-col min-h-0">
-                                    <Label htmlFor="content" className="mb-2">Content</Label>
-                                    <MarkdownEditor value={content} onChange={setContent} />
-                                </div>
-                                <DialogFooter className="mt-4">
-                                    <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
-                                    <Button type="submit" disabled={isSubmitting}>
-                                        {isSubmitting ? 'Saving...' : editingPost ? 'Update Post' : 'Create Post'}
-                                    </Button>
-                                </DialogFooter>
-                            </form>
-                        </DialogContent>
-                    </Dialog>
+                    <Button asChild>
+                        <Link href="/admin-418EPX200/blog/editor">
+                            <PlusCircle className="mr-2 h-4 w-4"/>
+                            New Post
+                        </Link>
+                    </Button>
                 </div>
             </CardHeader>
             <CardContent>
-                 {isLoading ? <p>Loading posts...</p> : posts.length > 0 ? (
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Title</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>Created At</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {posts.map((post) => (
-                                <TableRow key={post.id}>
-                                    <TableCell className="font-medium">{post.title}</TableCell>
-                                    <TableCell>Published</TableCell>
-                                    <TableCell>{format(new Date(post.publishedAt), 'PP')}</TableCell>
-                                    <TableCell className="text-right">
-                                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(post)}><Edit className="h-4 w-4"/></Button>
-                                         <AlertDialog>
-                                            <AlertDialogTrigger asChild>
-                                                <Button variant="ghost" size="icon" className="text-destructive"><Trash2 className="h-4 w-4"/></Button>
-                                            </AlertDialogTrigger>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader>
-                                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    This action cannot be undone. This will permanently delete this blog post.
-                                                </AlertDialogDescription>
-                                                </AlertDialogHeader>
-                                                <AlertDialogFooter>
-                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                <AlertDialogAction onClick={() => handleDelete(post.id)}>Delete</AlertDialogAction>
-                                                </AlertDialogFooter>
-                                            </AlertDialogContent>
-                                        </AlertDialog>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                 ) : (
-                     <div className="text-center py-24 text-muted-foreground border-2 border-dashed rounded-lg">
-                        <p className="text-lg">You haven't written any blog posts yet.</p>
-                        <p className="mt-2">Click "New Post" to share your thoughts.</p>
-                    </div>
-                 )}
+                 <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as PostStatus)}>
+                    <TabsList>
+                        <TabsTrigger value="published">Published</TabsTrigger>
+                        <TabsTrigger value="draft">Drafts</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="published">
+                        {renderPostTable('published')}
+                    </TabsContent>
+                    <TabsContent value="draft">
+                        {renderPostTable('draft')}
+                    </TabsContent>
+                 </Tabs>
             </CardContent>
         </Card>
     )
+
+    function renderPostTable(status: PostStatus) {
+        const currentPosts = status === 'published' 
+            ? posts.filter(p => p.status === 'published')
+            : posts.filter(p => p.status !== 'published');
+
+        if (isLoading) return <p>Loading posts...</p>;
+        
+        if (currentPosts.length === 0) {
+            return (
+                <div className="text-center py-24 text-muted-foreground border-2 border-dashed rounded-lg mt-4">
+                    <p className="text-lg">No {status} posts found.</p>
+                    <p className="mt-2">{status === 'draft' ? 'Create a new post to get started.' : 'Your published articles will appear here.'}</p>
+                </div>
+            );
+        }
+
+        return (
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Title</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Last Updated</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {currentPosts.map((post) => (
+                        <TableRow key={post.id}>
+                            <TableCell className="font-medium">{post.title}</TableCell>
+                            <TableCell>
+                                <Badge variant={post.status === 'published' ? 'default' : 'secondary'}>{post.status}</Badge>
+                            </TableCell>
+                            <TableCell>{format(new Date(post.publishedAt), 'PP')}</TableCell>
+                            <TableCell className="text-right">
+                                <Button variant="ghost" size="icon" asChild>
+                                    <Link href={`/admin-418EPX200/blog/editor?id=${post.id}`}><Edit className="h-4 w-4"/></Link>
+                                </Button>
+                                 <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="text-destructive"><Trash2 className="h-4 w-4"/></Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete this blog post.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDelete(post.id)}>Delete</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        );
+    }
 }
