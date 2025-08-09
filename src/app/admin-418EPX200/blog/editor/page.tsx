@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { BlogPost } from '@/types';
 import { uploadImage } from '@/lib/imgbb';
 import { MarkdownEditor } from '@/components/markdown-editor';
-import { X, Save, FileText, Minimize2, Image as ImageIcon } from 'lucide-react';
+import { X, Save, FileText, Image as ImageIcon } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 
 export default function BlogEditorPage() {
@@ -35,9 +35,33 @@ export default function BlogEditorPage() {
     if (postId) {
       // In a real app, fetch post data from a database
       console.log('Fetching post with ID:', postId);
+      // For now, let's check local storage for a draft
+      const savedDraft = localStorage.getItem(`draft-post-${postId}`);
+      if (savedDraft) {
+        setPost(JSON.parse(savedDraft));
+      }
       // setPost(fetchedPost);
+    } else {
+        // Check for a new post draft
+        const savedDraft = localStorage.getItem('new-post-draft');
+        if (savedDraft) {
+            setPost(JSON.parse(savedDraft));
+        }
     }
   }, [postId]);
+
+  useEffect(() => {
+      // Auto-save to local storage
+      const draftKey = postId ? `draft-post-${postId}` : 'new-post-draft';
+      const timeoutId = setTimeout(() => {
+          localStorage.setItem(draftKey, JSON.stringify(post));
+          toast({ title: "Draft Saved", description: "Your changes have been saved locally."});
+      }, 2000); // Save after 2 seconds of inactivity
+
+      return () => clearTimeout(timeoutId);
+
+  }, [post, postId, toast]);
+
 
   const handleSave = async (status: 'draft' | 'published') => {
     if (!post.title) {
@@ -53,11 +77,21 @@ export default function BlogEditorPage() {
     const finalPost = { ...post, status };
     console.log("Saving post:", finalPost);
 
+    // Clean up local storage after successful save
+    const draftKey = postId ? `draft-post-${postId}` : 'new-post-draft';
+    localStorage.removeItem(draftKey);
+
     toast({ title: "Success", description: `Post saved as ${status}.` });
     setIsSubmitting(false);
 
     if (status === 'published') {
         router.push('/admin-418EPX200/blog');
+    } else {
+        // If it's a new draft, we need to redirect to an edit url
+        if (!postId) {
+            const newId = new Date().getTime().toString(); // mock id
+            router.replace(`/admin-418EPX200/blog/editor?id=${newId}`);
+        }
     }
   };
 
@@ -75,7 +109,7 @@ export default function BlogEditorPage() {
               value={post.title}
               onChange={(e) => setPost({ ...post, title: e.target.value })}
             />
-             <div className="text-xs text-muted-foreground">{post.status}</div>
+             <div className="text-xs text-muted-foreground capitalize">{post.status}</div>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -87,9 +121,6 @@ export default function BlogEditorPage() {
                <Save className="mr-2 h-4 w-4"/>
                {isSubmitting ? 'Publishing...' : 'Publish'}
             </Button>
-            {/* <Button variant="ghost" size="icon">
-                <Minimize2 className="h-5 w-5" />
-            </Button> */}
         </div>
       </header>
 
@@ -120,13 +151,15 @@ export default function BlogEditorPage() {
                     onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ',') {
                             e.preventDefault();
-                            const newTags = [...(post.tags || []), tagInput.trim()].filter(Boolean);
-                            setPost({...post, tags: newTags});
-                            setTagInput('');
+                            if (tagInput.trim()) {
+                                const newTags = [...new Set([...(post.tags || []), tagInput.trim()])];
+                                setPost({...post, tags: newTags});
+                                setTagInput('');
+                            }
                         }
                     }}
                 />
-                 <div className="flex flex-wrap gap-2">
+                 <div className="flex flex-wrap gap-2 mt-2">
                     {post.tags?.map(tag => (
                         <div key={tag} className="flex items-center gap-1 bg-muted px-2 py-1 rounded text-sm">
                             {tag}
