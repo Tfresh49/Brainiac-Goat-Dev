@@ -42,7 +42,10 @@ export default function AdminLayout({
     return null;
   }
   
-  if (pathname === '/admin-418EPX200/login') {
+  const isLoginPage = pathname === '/admin-418EPX200/login';
+  const isEditorPage = pathname.startsWith('/admin-418EPX200/blog/editor');
+
+  if (isLoginPage || isEditorPage) {
       return <>{children}</>;
   }
 
